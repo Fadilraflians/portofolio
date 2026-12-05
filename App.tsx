@@ -54,10 +54,10 @@ const App: React.FC = () => {
           )}
           <AboutSection />
           <ExperienceSection />
+          <CertificationsSection />
           <ProjectsSection />
           <SkillsSection />
           <PublicationsSection />
-          <CertificationsSection />
           <ContactSection />
         </div>
       </main>

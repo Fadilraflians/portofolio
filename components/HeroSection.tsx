@@ -1,311 +1,230 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Send, Download, Github, Linkedin, MapPin, GraduationCap, Award, Sparkles, Terminal } from 'lucide-react';
-import { supportsWebGL } from './three/inputState';
-import Scanner from './Scanner';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ArrowUpRight,
+  Download,
+  Github,
+  Linkedin,
+} from 'lucide-react';
+import { FRAME_COUNT, startFramePlayer } from './heroFrames';
+import './HeroSection.css';
 
 const titles = [
-  'Web Developer',
-  'Machine Learning Specialist',
-  'Data Science Enthusiast',
-  'Informatics Graduate',
+  'Developer Operations',
+  'AI Engineering',
+  'Machine Learning',
+  'Computer Vision',
+  'Data Scientist',
 ];
+
+/* The portrait is 96 photos of one turn and transformation, cut out of their
+   backgrounds (person + effects only) and scrubbed by scroll position. */
+
+/* Where the story changes, as a share of the scroll: formal suit, the particle
+   transformation, then the armour. */
+const PHASES = [
+  { label: 'Formal', from: 0 },
+  { label: 'Transformasi', from: 0.4 },
+  { label: 'Armor', from: 0.6 },
+];
+
+const jakartaTime = () => new Intl.DateTimeFormat('id-ID', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Asia/Jakarta',
+}).format(new Date());
 
 const HeroSection: React.FC = () => {
   const [titleIndex, setTitleIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
-  const [typingSpeed, setTypingSpeed] = useState(100);
+  const [ready, setReady] = useState(false);
+  const [clock, setClock] = useState(jakartaTime);
+  const [phase, setPhase] = useState(0);
 
-  // 3D tilt for the photo card
-  const [rotate, setRotate] = useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [webgl] = useState(() => supportsWebGL());
+  const trackRef = useRef<HTMLElement>(null);
+  const figureRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const degreeRef = useRef<HTMLSpanElement>(null);
+  const frameRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(jakartaTime()), 20000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  /* Scroll-scrubbed portrait (see heroFrames.ts). Per-frame HUD updates go
+     straight to the DOM; React only hears about phase changes. */
+  useEffect(() => {
+    const track = trackRef.current;
+    const figure = figureRef.current;
+    const canvas = canvasRef.current;
+    if (!track || !figure || !canvas) return undefined;
+    let shownPhase = -1;
+    let lastTurn = '';
+    return startFramePlayer({
+      track,
+      canvas,
+      figure,
+      onReady: () => {
+        setReady(true);
+        // The loading screen (index.html) waits for the portrait's first frame.
+        (window as Window & { __heroFirstFrame?: boolean }).__heroFirstFrame = true;
+        window.dispatchEvent(new Event('hero:first-frame'));
+      },
+      onFrame: (progress) => {
+        const turn = progress.toFixed(3);
+        if (turn !== lastTurn) { lastTurn = turn; track.style.setProperty('--turn', turn); }
+        if (degreeRef.current) degreeRef.current.textContent = String(Math.round(progress * 360)).padStart(3, '0');
+        if (frameRef.current) frameRef.current.textContent = String(Math.round(progress * (FRAME_COUNT - 1)) + 1).padStart(3, '0');
+        if (barRef.current) barRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
+        const next = PHASES.reduce((found, item, index) => (progress >= item.from ? index : found), 0);
+        if (next !== shownPhase) { shownPhase = next; setPhase(next); }
+      },
+    });
+  }, []);
 
   useEffect(() => {
     const currentTitle = titles[titleIndex];
+    let timer: ReturnType<typeof setTimeout>;
 
-    const handleTyping = () => {
-      if (!isDeleting) {
-        setDisplayText(currentTitle.substring(0, displayText.length + 1));
-        if (displayText === currentTitle) {
-          setTimeout(() => setIsDeleting(true), 2000);
-          setTypingSpeed(50);
-        }
-      } else {
-        setDisplayText(currentTitle.substring(0, displayText.length - 1));
-        if (displayText === '') {
-          setIsDeleting(false);
-          setTitleIndex((prev) => (prev + 1) % titles.length);
-          setTypingSpeed(100);
-        }
-      }
-    };
+    if (!isDeleting && displayText === currentTitle) {
+      timer = setTimeout(() => setIsDeleting(true), 1900);
+    } else if (isDeleting && displayText.length === 0) {
+      timer = setTimeout(() => {
+        setIsDeleting(false);
+        setTitleIndex((index) => (index + 1) % titles.length);
+      }, 300);
+    } else {
+      timer = setTimeout(() => {
+        setDisplayText((text) => (
+          isDeleting ? text.slice(0, -1) : currentTitle.slice(0, text.length + 1)
+        ));
+      }, isDeleting ? 48 : 90);
+    }
 
-    const timer = setTimeout(handleTyping, typingSpeed);
     return () => clearTimeout(timer);
-  }, [displayText, isDeleting, titleIndex, typingSpeed]);
+  }, [displayText, isDeleting, titleIndex]);
 
-  const scrollToContact = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
+  const scrollToContact = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
     document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const tiltTo = (clientX: number, clientY: number) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = clientX - rect.left - rect.width / 2;
-    const y = clientY - rect.top - rect.height / 2;
-    setRotate({ x: (-y / (rect.height / 2)) * 8, y: (x / (rect.width / 2)) * 8 });
-  };
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => tiltTo(e.clientX, e.clientY);
-  const handleMouseEnter = () => setIsHovered(true);
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    setRotate({ x: 0, y: 0 });
-  };
-  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (e.touches.length > 0) tiltTo(e.touches[0].clientX, e.touches[0].clientY);
-  };
-
   return (
-    <section id="hero" className="relative min-h-screen flex items-center justify-center pt-28 pb-16 overflow-hidden">
-      {/* Calm ambient glows */}
-      <div className="absolute top-1/4 left-[10%] w-[520px] h-[520px] bg-cyan-500/[0.07] rounded-full blur-[140px] pointer-events-none"></div>
-      <div className="absolute bottom-0 right-[8%] w-[480px] h-[480px] bg-indigo-500/[0.08] rounded-full blur-[140px] pointer-events-none"></div>
-
-      {/* Very faint Scanner texture (React Bits) */}
-      {webgl && (
-        <div
-          className="absolute inset-0 z-0 pointer-events-none"
-          aria-hidden="true"
-          style={{
-            WebkitMaskImage: 'linear-gradient(to bottom, #000 70%, transparent 100%)',
-            maskImage: 'linear-gradient(to bottom, #000 70%, transparent 100%)',
-          }}
-        >
-          <Scanner
-            color1="#0e90b0"
-            color2="#a78bfa"
-            color3="#ffffff"
-            speed={0.5}
-            sweepSpeed={0.24}
-            sweepWidth={1.6}
-            trail={0.6}
-            ripple={0.22}
-            bandDensity={18}
-            lineWidth={1.4}
-            glow={0.8}
-            brightness={1.25}
-            scanDirection="diagonal"
-            colorSpread={0.7}
-            vignette={0.3}
-            opacity={0.8}
-            scanline
-            scanlineIntensity={0.35}
-            mouseInteraction
-            clickEffect="ping"
-          />
+    <section id="hero" ref={trackRef} className="hero-track">
+      <div className="hero-screen">
+        {/* ---------- Backdrop ---------- */}
+        <div className="hero-backdrop" aria-hidden="true">
+          <div className="hero-spotlight" />
+          <div className="hero-guides"><i /><i /><i /><i /></div>
+          <div className="hero-mega">RAFLIANSYAH</div>
+          <div className="hero-aura" />
+          <div className="hero-floor-glow" />
+          <div className="hero-grain" />
         </div>
-      )}
 
-      {/* Soft veil so the paragraph stays readable over the scanner lines */}
-      <div className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-r from-[#07090e]/80 via-[#07090e]/40 to-transparent lg:via-[#07090e]/25" aria-hidden="true"></div>
-
-      <div className="container mx-auto px-4 sm:px-6 xl:px-12 z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-8 items-center">
-
-          {/* Left: text */}
-          <div className="lg:col-span-7 flex flex-col items-start text-left space-y-7">
-
-            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-slate-300 text-xs sm:text-sm font-medium tracking-wide backdrop-blur-md">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-              </span>
-              <span>Available for Opportunities</span>
-            </div>
-
-            <h1 className="text-5xl sm:text-6xl md:text-7xl xl:text-[5.5rem] font-black text-white tracking-tight leading-[1.02]">
-              FADIL <br className="hidden sm:block" />
-              <span className="gradient-text-cyan">RAFLIANSYAH</span>
-            </h1>
-
-            <div className="flex items-center gap-3 text-lg sm:text-2xl font-semibold text-slate-200 h-9">
-              <span className="w-8 h-px bg-gradient-to-r from-cyan-400 to-transparent"></span>
-              <span>{displayText}</span>
-              <span className="w-0.5 h-6 bg-cyan-400 animate-pulse"></span>
-            </div>
-
-            <p className="text-base sm:text-lg text-slate-400 leading-relaxed max-w-xl font-normal text-justify">
-              Lulusan S1 Informatika <strong className="text-white font-semibold">Telkom University (IPK 3.66/4.00)</strong> yang kini berkarya di <strong className="text-white font-semibold">IT & Digital Operations BNI</strong>. Berfokus pada <strong className="text-cyan-300 font-semibold">Web Development</strong>, <strong className="text-cyan-300 font-semibold">Machine Learning</strong>, dan <strong className="text-cyan-300 font-semibold">Data Science</strong>, dengan pengalaman membangun dashboard <strong className="text-white font-semibold">React & Oracle</strong> lengkap dengan chatbot AI dan visualisasi 3D. Sebelumnya di <strong className="text-white font-semibold">InJourney Airports</strong> & <strong className="text-white font-semibold">GDSC</strong>.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-500">
-              <span className="inline-flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-cyan-400/80" /> Jakarta, Indonesia
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <GraduationCap className="w-4 h-4 text-cyan-400/80" /> Telkom University
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <a
-                href="#contact"
-                onClick={scrollToContact}
-                className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/40 hover:scale-[1.03] transition-all duration-300"
-              >
-                <Send className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                <span>Hubungi Saya</span>
-              </a>
-
-              <a
-                href="/resume.pdf"
-                download="CV Fadil Rafliansyah.pdf"
-                className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-cyan-400/50 text-white font-semibold text-sm sm:text-base transition-all duration-300"
-              >
-                <Download className="w-4 h-4 text-cyan-400 group-hover:translate-y-0.5 transition-transform" />
-                <span>Download CV</span>
-              </a>
-
-              <a
-                href="https://github.com/fadilrafliansyah"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-300 transition-all"
-                aria-label="GitHub Profile"
-              >
-                <Github className="w-5 h-5" />
-              </a>
-              <a
-                href="https://linkedin.com/in/fadilrafliansyah"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-300 transition-all"
-                aria-label="LinkedIn Profile"
-              >
-                <Linkedin className="w-5 h-5" />
-              </a>
-            </div>
+        {/* ---------- Figure: person and effects, no background ---------- */}
+        <div className="hero-figure-wrap">
+          <div ref={figureRef} className={`hero-figure${ready ? ' is-ready' : ''}`}>
+            <canvas
+              ref={canvasRef}
+              className="hero-canvas"
+              role="img"
+              aria-label="Fadil Rafliansyah berputar dan bertransformasi mengikuti scroll"
+            />
           </div>
+        </div>
+        <div className="hero-vignette" aria-hidden="true" />
 
-          {/* Right: photo with soft 3D tilt */}
-          <div className="lg:col-span-5 flex justify-center">
-            <div
-              ref={cardRef}
-              onMouseMove={handleMouseMove}
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
-              onTouchMove={handleTouchMove}
-              onTouchStart={handleMouseEnter}
-              onTouchEnd={handleMouseLeave}
-              className="relative w-full max-w-md sm:max-w-lg lg:max-w-none"
-              style={{
-                transform: `perspective(1200px) rotateX(${rotate.x}deg) rotateY(${rotate.y}deg) scale3d(${isHovered ? 1.015 : 1}, ${isHovered ? 1.015 : 1}, 1)`,
-                transformStyle: 'preserve-3d',
-                transition: isHovered ? 'transform 0.1s ease-out' : 'transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1)',
-              }}
-            >
-              {/* Soft glow behind the frame */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-cyan-500/20 via-blue-500/20 to-purple-500/20 rounded-3xl blur-2xl pointer-events-none"></div>
+        {/* ---------- Frame corners ---------- */}
+        <div className="hero-corners" aria-hidden="true"><i /><i /><i /><i /></div>
 
-              {/* Top floating badge */}
-              <div
-                className="absolute -top-5 right-4 z-30 flex items-center gap-2.5 px-4 py-2 rounded-xl bg-[#0e1626]/95 border border-cyan-500/40 text-cyan-300 text-xs sm:text-sm font-semibold shadow-2xl backdrop-blur-md"
-                style={{ transform: 'translateZ(40px)' }}
-              >
-                <div className="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-400">
-                  <Sparkles className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-white font-bold">Dashboard & AI Chatbot</div>
-                  <div className="text-[10px] text-slate-400">Insight, Chart & 3D Visualization</div>
-                </div>
-              </div>
+        {/* ---------- Top meta row ---------- */}
+        <div className="hero-meta hero-reveal" style={{ '--d': '0.15s' } as React.CSSProperties}>
+          <span className="hero-availability">
+            <span className="hero-availability-dot"><i /></span>
+            Terbuka untuk peluang baru
+          </span>
+          <span className="hero-clock">
+            <span>JAKARTA, ID</span>
+            <i />
+            <span>{clock} WIB</span>
+          </span>
+        </div>
 
-              {/* Frame styled to match the About photo. Backdrop glow is always on; edge ring + shine light up on hover/touch */}
-              <div
-                className={`relative rounded-3xl shadow-[0_0_70px_rgba(34,211,238,0.3)] ${isHovered ? 'border-flow' : ''}`}
-              >
-              <div className="p-3 rounded-3xl bg-slate-950/80 border border-slate-800 shadow-2xl relative overflow-hidden group">
-                <div className="h-[396px] sm:h-[456px] rounded-2xl overflow-hidden relative bg-[#cacaca]">
-                  {/* Wrapper carries the hover zoom; the photo inside is nudged up and slightly enlarged to trim the headroom */}
-                  <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
-                    <img
-                      src="/fadil-photo.png"
-                      alt="Fadil Rafliansyah"
-                      className="block h-full w-auto max-w-full mx-auto object-contain object-top"
-                      style={{
-                        transform: 'translateY(-8%) scale(1.12)',
-                        transformOrigin: 'top center',
-                        // Side edges feather into the photo's matching grey backdrop
-                        WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%)',
-                        maskImage: 'linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%)',
-                      }}
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = '/profile.jpg';
-                      }}
-                    />
-                  </div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
-
-                  {/* Code snippet box */}
-                  <div
-                    className="absolute bottom-3 left-3 right-3 bg-[#0a0f1d]/90 backdrop-blur-md rounded-xl border border-slate-700/70 p-3.5 shadow-2xl font-mono text-[11px] sm:text-xs z-20"
-                    style={{ transform: 'translateZ(30px)' }}
-                  >
-                    <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800">
-                      <div className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
-                        <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
-                      </div>
-                      <span className="text-[11px] text-slate-400 font-sans flex items-center gap-1">
-                        <Terminal className="w-3 h-3 text-cyan-400" /> engineer_profile.py
-                      </span>
-                    </div>
-                    <div className="space-y-1 text-slate-300">
-                      <div>
-                        <span className="text-purple-400">name</span>: <span className="text-emerald-400">"Fadil Rafliansyah"</span>
-                      </div>
-                      <div>
-                        <span className="text-purple-400">degree</span>: <span className="text-emerald-400">"S1 Informatika Telkom University"</span>
-                      </div>
-                      <div>
-                        <span className="text-purple-400">skills</span>: [<span className="text-cyan-300">"React"</span>, <span className="text-cyan-300">"FastAPI"</span>, <span className="text-cyan-300">"Python"</span>, <span className="text-cyan-300">"ML"</span>]
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Shine sweep across the frame */}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-y-0 -left-1/2 w-1/2 pointer-events-none z-30 -skew-x-12 bg-gradient-to-r from-transparent via-cyan-200/45 to-transparent -translate-x-full group-hover:translate-x-[320%] transition-transform duration-[1100ms] ease-out"
-                />
-              </div>
-              </div>
-
-              {/* Single quiet badge */}
-              <div
-                className="absolute -bottom-8 -left-4 z-30 flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#0b1220]/90 border border-white/10 shadow-xl backdrop-blur-md"
-                style={{ transform: 'translateZ(40px)' }}
-              >
-                <div className="p-2 rounded-xl bg-cyan-500/15 text-cyan-300">
-                  <Award className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-lg font-extrabold text-white tracking-tight leading-none">
-                    3.66 <span className="text-xs text-slate-400 font-normal">/ 4.00</span>
-                  </div>
-                  <div className="text-[11px] text-cyan-300/90 font-medium">GPA (Cum Laude)</div>
-                </div>
-              </div>
-            </div>
+        {/* ---------- Copy ---------- */}
+        <div className="hero-copy">
+          <p className="hero-eyebrow hero-reveal" style={{ '--d': '0.25s' } as React.CSSProperties}>
+            <span>(01)</span> Portofolio Digital
+          </p>
+          <h1 className="hero-name hero-reveal" style={{ '--d': '0.35s' } as React.CSSProperties}>
+            <span className="hero-name-first">Fadil</span>
+            <span className="hero-name-last">Rafliansyah</span>
+          </h1>
+          <div className="hero-role hero-reveal" style={{ '--d': '0.48s' } as React.CSSProperties} aria-label="Developer operations, AI engineering, machine learning, computer vision, dan data science">
+            <span className="hero-role-line" />
+            <span>{displayText}</span>
+            <span className="hero-caret" aria-hidden="true" />
           </div>
+          <p className="hero-intro hero-reveal" style={{ '--d': '0.58s' } as React.CSSProperties}>
+            Lulusan Informatika Telkom University, kini berkarya di <strong>IT &amp; Digital Operations BNI</strong>.
+            Membangun solusi cerdas lewat DevOps, AI engineering, machine learning, computer vision, dan data science.
+          </p>
+          <div className="hero-actions hero-reveal" style={{ '--d': '0.68s' } as React.CSSProperties}>
+            <a href="#contact" onClick={scrollToContact} className="hero-button hero-button-primary">
+              Hubungi Saya
+              <span className="hero-button-icon"><ArrowUpRight aria-hidden="true" /></span>
+            </a>
+            <a href="/resume.pdf" download="CV Fadil Rafliansyah.pdf" className="hero-button hero-button-ghost">
+              <Download aria-hidden="true" /> Unduh CV
+            </a>
+          </div>
+        </div>
 
+        {/* ---------- Highlights ---------- */}
+        <aside className="hero-side hero-reveal" style={{ '--d': '0.6s' } as React.CSSProperties} aria-label="Ringkasan profil">
+          <div className="hero-stat">
+            <strong>3.66</strong>
+            <span>IPK &middot; Cum Laude<small>skala 4.00</small></span>
+          </div>
+          <ul className="hero-facts">
+            <li><span>Pendidikan</span><b>Telkom University</b></li>
+            <li><span>Saat ini</span><b>BNI &middot; IT &amp; Digital Ops</b></li>
+            <li><span>Fokus</span><b>DevOps &middot; AI Engineering &middot; Data</b></li>
+          </ul>
+          <div className="hero-socials">
+            <a href="https://github.com/fadilrafliansyah" target="_blank" rel="noopener noreferrer" aria-label="GitHub Fadil Rafliansyah">
+              <Github aria-hidden="true" />
+            </a>
+            <a href="https://linkedin.com/in/fadilrafliansyah" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Fadil Rafliansyah">
+              <Linkedin aria-hidden="true" />
+            </a>
+            <span>Temukan saya</span>
+          </div>
+        </aside>
+
+        {/* ---------- Side rails ---------- */}
+        <div className="hero-rail hero-rail-left" aria-hidden="true">
+          <span>SCROLL UNTUK BERTRANSFORMASI</span><i />
+        </div>
+        <div className="hero-rail hero-rail-right" aria-hidden="true">
+          <i /><span>FRAME <b ref={frameRef}>001</b> / {String(FRAME_COUNT).padStart(3, '0')}</span>
+        </div>
+
+        {/* ---------- Transformation HUD ---------- */}
+        <div className="hero-hud" aria-hidden="true">
+          <div className="hero-hud-phases">
+            {PHASES.map((item, index) => (
+              <span key={item.label} className={index === phase ? 'is-active' : index < phase ? 'is-done' : ''}>
+                <i>{String(index + 1).padStart(2, '0')}</i>{item.label}
+              </span>
+            ))}
+          </div>
+          <div className="hero-hud-track">
+            <span className="hero-hud-bar"><i ref={barRef} /></span>
+            <span className="hero-hud-degree"><span ref={degreeRef}>000</span>&deg;</span>
+          </div>
         </div>
       </div>
     </section>

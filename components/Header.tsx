@@ -5,10 +5,10 @@ const navItems = [
   { href: '#about', label: 'Tentang' },
   { href: '#education', label: 'Pendidikan' },
   { href: '#experience', label: 'Pengalaman' },
+  { href: '#certifications', label: 'Sertifikasi' },
   { href: '#projects', label: 'Proyek' },
   { href: '#skills', label: 'Keahlian' },
   { href: '#publications', label: 'Publikasi' },
-  { href: '#certifications', label: 'Sertifikasi' },
   { href: '#contact', label: 'Kontak' },
 ];
 

@@ -80,7 +80,7 @@ const GROUP_B: Certification[] = [
 const CertificationsSection: React.FC = () => (
   <section id="certifications" className="py-24 relative z-10 overflow-visible">
     {/* ambient glows */}
-    <div className="absolute top-1/3 left-[5%]  w-[500px] h-[500px] bg-indigo-600/[0.07] rounded-full blur-[140px] pointer-events-none" />
+    <div className="absolute top-1/3 left-[5%]  w-[min(500px,90vw)] h-[500px] bg-indigo-600/[0.07] rounded-full blur-[140px] pointer-events-none" />
     <div className="absolute top-1/3 right-[5%] w-[500px] h-[500px] bg-violet-600/[0.07]  rounded-full blur-[140px] pointer-events-none" />
 
     <div className="container mx-auto px-4 sm:px-6 xl:px-12">

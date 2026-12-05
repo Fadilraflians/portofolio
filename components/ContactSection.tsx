@@ -88,7 +88,7 @@ const ContactSection: React.FC = () => {
             Hubungi <span className="gradient-text-cyan">Saya</span>
           </h2>
           <p className="text-base sm:text-lg text-slate-400">
-            Terbuka untuk peluang kerja full-time/kontrak, kolaborasi pengembangan software, proyek AI & Web Development.
+            Terbuka untuk peluang kerja full-time/kontrak, kolaborasi pengembangan software, proyek AI, Machine Learning, Computer Vision & DevOps.
           </p>
         </div>
 

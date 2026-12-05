@@ -1,9 +1,35 @@
 import React, { useState } from 'react';
 import type { Project } from '../types';
-import ProjectCard from './ProjectCard';
+import ProjectArcGallery from './ProjectArcGallery';
 import ProjectDetailModal from './ProjectDetailModal';
 
 const projectsData: Project[] = [
+  {
+    title: 'Apex Motorsports',
+    subtitle: 'Motorsports Project',
+    description: 'Proyek bertema motorsport. Buka repository untuk melihat implementasi dan fitur lengkapnya.',
+    fullDescription: 'Apex Motorsports adalah proyek bertema motorsport karya Fadil. Detail teknologi, fitur, dan implementasinya dapat dilihat langsung di repository.',
+    keyHighlights: [
+      'Proyek digital bertema motorsport.',
+      'Source code dan detail implementasi tersedia di repository.',
+    ],
+    tags: ['Web Application', 'Motorsports'],
+    imageUrl: '/project-apex-motorsports.svg',
+    sourceUrl: 'https://github.com/Fadilraflians/Apex-motorsports',
+  },
+  {
+    title: 'Kantor Agent',
+    subtitle: 'Developer Tools Project',
+    description: 'Proyek perangkat lunak Kantor Agent. Buka repository untuk melihat detail teknologi dan fiturnya.',
+    fullDescription: 'Kantor Agent adalah proyek perangkat lunak karya Fadil. Detail fitur, teknologi, dan cara kerjanya dapat dilihat langsung di repository.',
+    keyHighlights: [
+      'Proyek perangkat lunak Kantor Agent.',
+      'Source code dan detail implementasi tersedia di repository.',
+    ],
+    tags: ['Developer Tools', 'Web Application'],
+    imageUrl: '/project-kantor-agent.svg',
+    sourceUrl: 'https://github.com/Fadilraflians/Kantor-Agent',
+  },
   {
     title: 'Custom Dashboard',
     subtitle: 'Proyek Dashboard Kustom',
@@ -97,7 +123,7 @@ const projectsData: Project[] = [
   },
 ];
 
-const categories = ['Semua Proyek', 'Web Application', 'Machine Learning', 'Mobile App', 'System & UMKM'];
+const categories = ['Semua Proyek', 'Web Application', 'Developer Tools', 'Machine Learning', 'Mobile App', 'System & UMKM'];
 
 const ProjectsSection: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState('Semua Proyek');
@@ -114,13 +140,13 @@ const ProjectsSection: React.FC = () => {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
           <span className="text-xs font-semibold uppercase tracking-widest text-cyan-400 font-mono">
-            PORTFOLIO SHOWCASE
+            PROJECT ARCHIVE / SELECTED WORKS
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white">
-            Proyek <span className="gradient-text-cyan">Unggulan</span>
+            Proyek <span className="gradient-text-cyan">Pilihan</span>
           </h2>
           <p className="text-base sm:text-lg text-slate-400">
-            Kumpulan proyek pilihan mencakup digitalisasi sistem perusahaan, platform e-commerce, hingga aplikasi keuangan & UMKM.
+            Geser galeri untuk menjelajahi proyek web, machine learning, aplikasi, dan digitalisasi UMKM.
           </p>
         </div>
 
@@ -141,16 +167,11 @@ const ProjectsSection: React.FC = () => {
           ))}
         </div>
 
-        {/* Project Card Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-          {filteredProjects.map((project, index) => (
-            <ProjectCard
-              key={index}
-              project={project}
-              onOpenDetail={(p) => setActiveProjectModal(p)}
-            />
-          ))}
-        </div>
+        <ProjectArcGallery
+          key={selectedCategory}
+          projects={filteredProjects}
+          onOpenDetail={(project) => setActiveProjectModal(project)}
+        />
 
       </div>
 

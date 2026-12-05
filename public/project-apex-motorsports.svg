@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="90" y1="70" x2="790" y2="1110" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#101c2b"/><stop offset=".55" stop-color="#07111d"/><stop offset="1" stop-color="#03070d"/>
+    </linearGradient>
+    <linearGradient id="track" x1="110" y1="730" x2="820" y2="850" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1b3442"/><stop offset=".52" stop-color="#102a3a"/><stop offset="1" stop-color="#09131e"/>
+    </linearGradient>
+    <linearGradient id="car" x1="388" y1="530" x2="518" y2="790" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a5f3fc"/><stop offset="1" stop-color="#0891b2"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 480 -470 0 460 600)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0e7490" stop-opacity=".25"/><stop offset="1" stop-color="#0e7490" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0v48" stroke="#8be9f4" stroke-opacity=".08"/>
+    </pattern>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h900v1200H0z"/>
+  <path fill="url(#grid)" d="M0 0h900v1200H0z" opacity=".48"/>
+  <path fill="url(#glow)" d="M0 0h900v1200H0z"/>
+  <path d="M-140 885c114-93 188-236 353-250 141-12 210 104 349 72 130-29 180-144 338-178" stroke="#e2e8f0" stroke-opacity=".12" stroke-width="78"/>
+  <path d="M-140 885c114-93 188-236 353-250 141-12 210 104 349 72 130-29 180-144 338-178" stroke="url(#track)" stroke-width="70"/>
+  <path d="M-140 885c114-93 188-236 353-250 141-12 210 104 349 72 130-29 180-144 338-178" stroke="#a5f3fc" stroke-opacity=".7" stroke-width="2" stroke-dasharray="16 22"/>
+  <path d="M130 170h640" stroke="#67e8f9" stroke-opacity=".38"/>
+  <circle cx="130" cy="170" r="5" fill="#67e8f9"/>
+  <text x="130" y="139" fill="#8ba3b5" font-family="Arial,sans-serif" font-size="18" letter-spacing="5">PROJECT / 01</text>
+  <text x="120" y="282" fill="#f8fafc" font-family="Arial,sans-serif" font-size="73" font-weight="800" letter-spacing="-3">APEX</text>
+  <text x="120" y="354" fill="#67e8f9" font-family="Arial,sans-serif" font-size="39" font-weight="700" letter-spacing="5">MOTORSPORTS</text>
+  <g transform="translate(0 2)">
+    <ellipse cx="455" cy="685" rx="112" ry="200" fill="#02050a" fill-opacity=".75"/>
+    <path d="m407 494 48-35 48 35 30 77-20 184-58 43-58-43-20-184 30-77Z" fill="url(#car)" stroke="#cffafe" stroke-width="3"/>
+    <path d="m411 500 44-22 44 22 14 43H397l14-43Z" fill="#0b1520" stroke="#dffbff" stroke-opacity=".65" stroke-width="2"/>
+    <path d="m399 566 56-15 56 15-13 109-43 35-43-35-13-109Z" fill="#0b1723" stroke="#67e8f9" stroke-opacity=".62" stroke-width="2"/>
+    <path d="m419 596 36-15 36 15-9 54-27 22-27-22-9-54Z" fill="#15384a"/>
+    <path d="M370 604h-22v68h35m217-68h22v68h-35" stroke="#67e8f9" stroke-width="10" stroke-linecap="round"/>
+    <path d="M420 719h70m-88 45h106" stroke="#dffbff" stroke-width="7" stroke-linecap="round"/>
+    <path d="m420 753-18 40m78-40 18 40" stroke="#07111d" stroke-width="19" stroke-linecap="round"/>
+    <path d="M455 483v232" stroke="#e0fbff" stroke-opacity=".36" stroke-width="2"/>
+    <text x="439" y="640" fill="#f8fafc" font-family="Arial,sans-serif" font-size="27" font-weight="800">07</text>
+  </g>
+  <rect x="78" y="1002" width="744" height="112" rx="18" fill="#0b1420" fill-opacity=".9" stroke="#67e8f9" stroke-opacity=".24"/>
+  <text x="112" y="1050" fill="#67e8f9" font-family="monospace" font-size="15" letter-spacing="3">SPEED / PRECISION / DESIGN</text>
+  <text x="112" y="1084" fill="#91a5b7" font-family="Arial,sans-serif" font-size="19">An independent motorsports project</text>
+</svg>
