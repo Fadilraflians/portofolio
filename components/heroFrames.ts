@@ -17,7 +17,7 @@
 
 export const FRAME_COUNT = 96;
 /* Bump whenever the frames are re-rendered, so browsers never show a cached old set. */
-const FRAME_VERSION = '2026-12-05i';
+const FRAME_VERSION = '2026-12-05j';
 const frameName = (i: number) => `frame-${String(i + 1).padStart(3, '0')}.webp?v=${FRAME_VERSION}`;
 const sdSrc = (i: number) => `/portrait-frames/sd/${frameName(i)}`;
 const hdSrc = (i: number) => `/portrait-frames/hd/${frameName(i)}`;

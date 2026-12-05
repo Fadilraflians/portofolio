@@ -187,6 +187,8 @@ const ProjectArcGallery: React.FC<ProjectArcGalleryProps> = ({ projects, onOpenD
                 onError={(event) => { event.currentTarget.src = '/spacio.png'; }}
               />
               <span className="project-arc-card-shade" />
+              <span className="project-arc-card-frame" aria-hidden="true"><i /><i /><i /><i /></span>
+              <span className="project-arc-card-sheen" aria-hidden="true" />
               <span className="project-arc-card-top">
                 <span>{project.tags[0] ?? 'Project'}</span>
                 <span>{String(index + 1).padStart(2, '0')}</span>
@@ -195,6 +197,9 @@ const ProjectArcGallery: React.FC<ProjectArcGalleryProps> = ({ projects, onOpenD
                 <span className="project-arc-card-index">PROJECT / {String(index + 1).padStart(2, '0')}</span>
                 <strong>{project.title}</strong>
                 {project.date && <span className="project-arc-card-date">{project.date}</span>}
+                <span className="project-arc-card-chips">
+                  {project.tags.slice(1, 4).map((tag) => <span key={tag}>{tag}</span>)}
+                </span>
               </span>
             </button>
           );
@@ -236,8 +241,20 @@ const ProjectArcGallery: React.FC<ProjectArcGalleryProps> = ({ projects, onOpenD
               </a>
             )}
             <button type="button" onClick={() => onOpenDetail(activeProject)}>
-              <ExternalLink /> Detail Project
+              Detail Project <span className="project-arc-btn-icon"><ExternalLink /></span>
             </button>
+          </div>
+          <div className="project-arc-dots" role="group" aria-label="Pilih proyek">
+            {projects.map((project, index) => (
+              <button
+                key={project.title}
+                type="button"
+                className={index === activeIndex ? 'is-active' : ''}
+                aria-label={`Proyek ${index + 1}: ${project.title}`}
+                aria-current={index === activeIndex ? 'true' : undefined}
+                onClick={() => setActiveIndex(index)}
+              />
+            ))}
           </div>
         </div>
 

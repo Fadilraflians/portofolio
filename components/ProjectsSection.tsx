@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { Project } from '../types';
 import ProjectArcGallery from './ProjectArcGallery';
 import ProjectDetailModal from './ProjectDetailModal';
+import './ProjectsSection.css';
 
 const projectsData: Project[] = [
   {
@@ -16,7 +17,7 @@ const projectsData: Project[] = [
       'Pilihan mobil, warna, sirkuit, dan audio tersimpan di browser.',
     ],
     tags: ['Game Development', 'Web Application', 'Next.js', 'React', 'TypeScript', 'Three.js'],
-    imageUrl: '/project-apex-motorsports.svg',
+    imageUrl: '/project-apex-motorsports.webp',
     sourceUrl: 'https://github.com/Fadilraflians/Apex-motorsports',
   },
   {
@@ -31,8 +32,9 @@ const projectsData: Project[] = [
       'Timelapse satu hari kerja dengan opsi merekamnya menjadi video.',
     ],
     tags: ['AI Agent', 'Web Application', 'React', 'TypeScript', 'Three.js', '3D Visualization'],
-    imageUrl: '/project-kantor-agent.svg',
+    imageUrl: '/project-kantor-agent.webp',
     sourceUrl: 'https://github.com/Fadilraflians/Kantor-Agent',
+    liveUrl: 'https://kantor-agent-liard.vercel.app',
   },
   {
     title: 'Custom Dashboard',
@@ -138,37 +140,41 @@ const ProjectsSection: React.FC = () => {
     : projectsData.filter((p) => p.tags.some((tag) => tag.toLowerCase().includes(selectedCategory.toLowerCase())));
 
   return (
-    <section id="projects" className="py-24 relative z-10 overflow-hidden bg-[#07090e]/25">
+    <section id="projects" className="pj-section relative z-10 overflow-hidden">
       <div className="container mx-auto px-4 sm:px-6 xl:px-12">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
-          <span className="text-xs font-semibold uppercase tracking-widest text-cyan-400 font-mono">
-            PROJECT ARCHIVE / SELECTED WORKS
-          </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white">
-            Proyek <span className="gradient-text-cyan">Pilihan</span>
+        <div className="pj-head">
+          <p className="pj-eyebrow"><i /><span>(04)</span> Project Archive<em> &middot; Selected Works</em><i /></p>
+          <h2 className="pj-title">
+            <span className="pj-title-a">Proyek</span>{' '}
+            <span className="pj-title-b">Pilihan</span>
           </h2>
-          <p className="text-base sm:text-lg text-slate-400">
-            Geser galeri untuk menjelajahi proyek web, machine learning, aplikasi, dan digitalisasi UMKM.
+          <p className="pj-intro">
+            Geser galeri untuk menjelajahi proyek web, game 3D, agen AI, machine learning, aplikasi, dan digitalisasi UMKM.
           </p>
         </div>
 
         {/* Category Filter Buttons */}
-        <div className="flex flex-wrap justify-center items-center gap-2 mb-12">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                selectedCategory === cat
-                  ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/20 scale-105'
-                  : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        <div className="pj-filters" role="group" aria-label="Filter kategori proyek">
+          {categories.map((cat) => {
+            const count = cat === 'Semua Proyek'
+              ? projectsData.length
+              : projectsData.filter((p) => p.tags.some((tag) => tag.toLowerCase().includes(cat.toLowerCase()))).length;
+            const active = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                aria-pressed={active}
+                className={`pj-filter${active ? ' is-active' : ''}`}
+              >
+                <span>{cat}</span>
+                <b>{String(count).padStart(2, '0')}</b>
+              </button>
+            );
+          })}
         </div>
 
         <ProjectArcGallery

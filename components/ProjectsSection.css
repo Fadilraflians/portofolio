@@ -1,0 +1,64 @@
+/* Proyek: header + filter, same language as the hero and Keahlian. */
+.pj-section {
+  padding: clamp(96px, 11vw, 150px) 0 clamp(80px, 9vw, 130px);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse 46% 30% at 50% 0%, rgba(56, 189, 248, 0.08), transparent 70%),
+    linear-gradient(180deg, transparent, rgba(5, 7, 11, 0.7) 16%, rgba(5, 7, 11, 0.7) 84%, transparent);
+}
+
+.pj-head { max-width: 860px; margin: 0 auto clamp(30px, 3.6vw, 44px); text-align: center; }
+.pj-eyebrow {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 20px;
+  font-family: 'Fira Code', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase;
+  color: rgba(148, 163, 184, 0.75);
+}
+.pj-eyebrow span { color: #22d3ee; }
+.pj-eyebrow em { font-style: normal; }
+.pj-eyebrow i { width: 40px; height: 1px; background: linear-gradient(90deg, transparent, #22d3ee); }
+.pj-eyebrow i:last-child { transform: scaleX(-1); }
+.pj-title { margin: 0; line-height: 0.95; }
+.pj-title-a { font-weight: 800; font-size: clamp(44px, 6.4vw, 100px); letter-spacing: -0.045em; color: #fff; }
+.pj-title-b {
+  font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500;
+  font-size: clamp(52px, 7.6vw, 118px); letter-spacing: -0.01em; padding-right: 0.08em;
+  background: linear-gradient(100deg, #f8fafc 0%, #cbd5e1 36%, #38bdf8 70%, #22d3ee 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.pj-intro { max-width: 56ch; margin: 20px auto 0; font-size: clamp(14px, 1.1vw, 16.5px); line-height: 1.75; color: rgba(148, 163, 184, 0.85); }
+
+/* filter: a glass track of pills, each with its count */
+.pj-filters {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  width: fit-content; max-width: 100%; margin: 0 auto clamp(28px, 3.4vw, 44px); padding: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.13); border-radius: 999px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.6), rgba(8, 12, 20, 0.6));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 20px 50px -30px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.pj-filter {
+  display: inline-flex; align-items: center; gap: 9px; padding: 9px 12px 9px 16px; border: 1px solid transparent; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; letter-spacing: -0.005em; color: rgba(203, 213, 225, 0.72); background: transparent;
+  transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.pj-filter b {
+  min-width: 26px; padding: 3px 6px; border-radius: 999px; text-align: center;
+  font-family: 'Fira Code', ui-monospace, monospace; font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em;
+  color: rgba(148, 163, 184, 0.8); background: rgba(148, 163, 184, 0.1); transition: inherit;
+}
+.pj-filter:hover { color: #f8fafc; border-color: rgba(148, 163, 184, 0.16); }
+.pj-filter:focus-visible { outline: 1px solid #22d3ee; outline-offset: 2px; }
+.pj-filter.is-active {
+  color: #05070b; background: linear-gradient(180deg, #f8fafc, #cbd5e1);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 8px 26px -6px rgba(56, 189, 248, 0.45);
+}
+.pj-filter.is-active b { color: #e0f2fe; background: #0b1220; }
+
+@media (max-width: 760px) {
+  .pj-eyebrow { gap: 10px; font-size: 10px; letter-spacing: 0.2em; }
+  .pj-eyebrow em { display: none; }
+  .pj-eyebrow i { width: 24px; }
+  .pj-filters { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; border-radius: 18px; scrollbar-width: none; }
+  .pj-filters::-webkit-scrollbar { display: none; }
+  .pj-filter { flex: none; padding: 8px 10px 8px 13px; font-size: 12px; }
+}
