@@ -40,6 +40,6 @@
     <text x="439" y="640" fill="#f8fafc" font-family="Arial,sans-serif" font-size="27" font-weight="800">07</text>
   </g>
   <rect x="78" y="1002" width="744" height="112" rx="18" fill="#0b1420" fill-opacity=".9" stroke="#67e8f9" stroke-opacity=".24"/>
-  <text x="112" y="1050" fill="#67e8f9" font-family="monospace" font-size="15" letter-spacing="3">SPEED / PRECISION / DESIGN</text>
-  <text x="112" y="1084" fill="#91a5b7" font-family="Arial,sans-serif" font-size="19">An independent motorsports project</text>
+  <text x="112" y="1050" fill="#67e8f9" font-family="monospace" font-size="15" letter-spacing="3">GARAGE / CIRCUITS / RACE</text>
+  <text x="112" y="1084" fill="#91a5b7" font-family="Arial,sans-serif" font-size="19">An interactive browser racing game</text>
 </svg>

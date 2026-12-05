@@ -45,6 +45,6 @@
   </g>
   <path d="m301 818 149 86 149-86" stroke="url(#desk)" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="78" y="1002" width="744" height="112" rx="18" fill="#0b1220" fill-opacity=".92" stroke="#a5b4fc" stroke-opacity=".27"/>
-  <text x="112" y="1050" fill="#a5b4fc" font-family="monospace" font-size="15" letter-spacing="3">IDEAS / SYSTEMS / WORKFLOW</text>
-  <text x="112" y="1084" fill="#91a5b7" font-family="Arial,sans-serif" font-size="19">A developer tools project</text>
+  <text x="112" y="1050" fill="#a5b4fc" font-family="monospace" font-size="15" letter-spacing="3">AI ACTIVITY / ISOMETRIC OFFICE</text>
+  <text x="112" y="1084" fill="#91a5b7" font-family="Arial,sans-serif" font-size="19">An interactive 3D office for AI agents</text>
 </svg>

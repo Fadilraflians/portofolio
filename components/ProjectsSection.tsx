@@ -6,27 +6,31 @@ import ProjectDetailModal from './ProjectDetailModal';
 const projectsData: Project[] = [
   {
     title: 'Apex Motorsports',
-    subtitle: 'Motorsports Project',
-    description: 'Proyek bertema motorsport. Buka repository untuk melihat implementasi dan fitur lengkapnya.',
-    fullDescription: 'Apex Motorsports adalah proyek bertema motorsport karya Fadil. Detail teknologi, fitur, dan implementasinya dapat dilihat langsung di repository.',
+    subtitle: 'Game balap mobil 3D berbasis web',
+    description: 'Game balap mobil berbasis web dengan garasi 3D, kustomisasi kendaraan, pilihan sirkuit, dan arena balap interaktif.',
+    fullDescription: 'Apex Motorsports adalah game balap mobil berbasis web yang dibangun dengan Next.js, React, TypeScript, dan Three.js. Pengunjung dapat menjelajahi garasi 3D berisi 29 mobil, mencari dan memfilter kendaraan, memilih warna, lalu memilih dari 10 sirkuit sebelum masuk ke arena balap 3D. Pilihan mobil, warna, sirkuit, dan audio tersimpan di browser.',
     keyHighlights: [
-      'Proyek digital bertema motorsport.',
-      'Source code dan detail implementasi tersedia di repository.',
+      'Garasi 3D dengan 29 mobil, pencarian, filter merek dan kelas, serta kustomisasi warna.',
+      'Sepuluh sirkuit dilengkapi foto, peta, dan detail lintasan.',
+      'Arena balap 3D interaktif berbasis Three.js.',
+      'Pilihan mobil, warna, sirkuit, dan audio tersimpan di browser.',
     ],
-    tags: ['Web Application', 'Motorsports'],
+    tags: ['Game Development', 'Web Application', 'Next.js', 'React', 'TypeScript', 'Three.js'],
     imageUrl: '/project-apex-motorsports.svg',
     sourceUrl: 'https://github.com/Fadilraflians/Apex-motorsports',
   },
   {
     title: 'Kantor Agent',
-    subtitle: 'Developer Tools Project',
-    description: 'Proyek perangkat lunak Kantor Agent. Buka repository untuk melihat detail teknologi dan fiturnya.',
-    fullDescription: 'Kantor Agent adalah proyek perangkat lunak karya Fadil. Detail fitur, teknologi, dan cara kerjanya dapat dilihat langsung di repository.',
+    subtitle: 'Kantor AI 3D interaktif',
+    description: 'Visualisasi kantor isometrik untuk melihat aktivitas agen AI melalui meja kerja, Mission Board, ringkasan, dan timelapse.',
+    fullDescription: 'Kantor Agent adalah visualisasi kantor isometrik 3D yang dibangun dengan React dan Three.js. Agen ditampilkan di meja masing-masing saat bekerja, menulis laporan, belajar, atau beristirahat. Antarmukanya mencakup Mission Board, gelembung ringkasan aktivitas, penanda keputusan dan tugas mendesak, serta timelapse satu hari kerja.',
     keyHighlights: [
-      'Proyek perangkat lunak Kantor Agent.',
-      'Source code dan detail implementasi tersedia di repository.',
+      'Kantor 3D isometrik dibangun dengan bentuk sederhana agar tetap ringan di ponsel.',
+      'Aktivitas agen divisualisasikan melalui status dan meja kerja masing-masing.',
+      'Mission Board, ringkasan aktivitas, dan penanda tugas yang perlu perhatian.',
+      'Timelapse satu hari kerja dengan opsi merekamnya menjadi video.',
     ],
-    tags: ['Developer Tools', 'Web Application'],
+    tags: ['AI Agent', 'Web Application', 'React', 'TypeScript', 'Three.js', '3D Visualization'],
     imageUrl: '/project-kantor-agent.svg',
     sourceUrl: 'https://github.com/Fadilraflians/Kantor-Agent',
   },
@@ -123,7 +127,7 @@ const projectsData: Project[] = [
   },
 ];
 
-const categories = ['Semua Proyek', 'Web Application', 'Developer Tools', 'Machine Learning', 'Mobile App', 'System & UMKM'];
+const categories = ['Semua Proyek', 'Web Application', 'Game Development', 'AI Agent', 'Machine Learning', 'Mobile App', 'System & UMKM'];
 
 const ProjectsSection: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState('Semua Proyek');
