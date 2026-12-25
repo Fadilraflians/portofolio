@@ -119,14 +119,14 @@ const HeroSection: React.FC = () => {
 
         {/* Set like a magazine cover: two cover lines beside him, the name across his chest, small print below. */}
         <p className="hero-side is-left" style={delay(0.9)}>
+          <strong>Membangun solusi<br />cerdas lewat</strong>
+          <Craft />
+          <span className="sr-only">AI engineering, computer vision, machine learning, DevOps, dan data science.</span>
+        </p>
+        <p className="hero-side is-right" style={delay(1.05)}>
           <em><span>Cum Laude</span></em>
           <span>Lulusan Informatika<br />Telkom University</span>
         </p>
-        <p className="hero-side is-right" style={delay(1.05)}>
-          <em><span>IT &amp; Digital Operations</span></em>
-          <span>Kini berkarya<br />di BNI</span>
-        </p>
-
         <div className="hero-cover">
           {/* the letters turn to armour with him: a line of light crosses them as he turns */}
           <h1 className="hero-name" style={delay(0.35)}>
@@ -136,9 +136,11 @@ const HeroSection: React.FC = () => {
               <i aria-hidden="true" />
             </span>
           </h1>
-          {/* the rule fills with brass as he turns from suit to armour */}
-          <div className="hero-rule hero-reveal" style={delay(0.6)} aria-hidden="true"><i /></div>
+          {/* a jewelled rule: a fine scale lights up from the stone outwards as he turns */}
+          <div className="hero-rule hero-reveal" style={delay(0.6)} aria-hidden="true"><i /><b /><b /></div>
           <div className="hero-row hero-reveal" style={delay(0.7)}>
+            <p className="hero-now">Kini berkarya di <em>IT &amp; Digital Operations</em> BNI</p>
+            {/* where there is no room beside him (phones), the sentence sits down here instead */}
             <p className="hero-lead">
               Membangun solusi cerdas lewat <Craft />
               <span className="sr-only">AI engineering, computer vision, machine learning, DevOps, dan data science.</span>
