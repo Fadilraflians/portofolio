@@ -1,9 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 
-/** Cursor spotlight and scroll progress bar. */
+/** Cursor spotlight (the thread in the header shows the reading progress). */
 const EffectsLayer: React.FC = () => {
   const glowRef = useRef<HTMLDivElement>(null);
-  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let raf = 0;
@@ -12,19 +11,8 @@ const EffectsLayer: React.FC = () => {
     let tx = gx;
     let ty = gy;
 
-    // Reading the page height forces a layout, so only do it when something may have changed it.
-    const progress = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (barRef.current) barRef.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
-    };
-    let scrolled = true;
-
     const tick = () => {
       raf = 0;
-      if (scrolled) {
-        scrolled = false;
-        progress();
-      }
       gx += (tx - gx) * 0.12;
       gy += (ty - gy) * 0.12;
       if (glowRef.current) glowRef.current.style.transform = `translate3d(${gx - 300}px, ${gy - 300}px, 0)`;
@@ -39,11 +27,6 @@ const EffectsLayer: React.FC = () => {
       ty = e.clientY;
       wake();
     };
-    const onScroll = () => {
-      scrolled = true;
-      wake();
-    };
-
     // Endless CSS animations keep costing style and paint time off screen: pause them there.
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => e.target.classList.toggle('fx-paused', !e.isIntersecting));
@@ -51,15 +34,11 @@ const EffectsLayer: React.FC = () => {
     document.querySelectorAll('main section, footer').forEach((el) => io.observe(el));
 
     window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
     wake();
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
       window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
     };
   }, []);
 
@@ -70,17 +49,9 @@ const EffectsLayer: React.FC = () => {
         ref={glowRef}
         aria-hidden="true"
         className="fixed top-0 left-0 z-[1] w-[600px] h-[600px] rounded-full pointer-events-none hidden md:block"
-        style={{ background: 'radial-gradient(circle, rgba(34,211,238,0.07) 0%, rgba(99,102,241,0.04) 35%, transparent 65%)' }}
+        style={{ background: 'radial-gradient(circle, rgba(255,226,168,0.06) 0%, rgba(111,220,196,0.03) 35%, transparent 65%)' }}
       />
 
-      {/* Scroll progress */}
-      <div className="fixed top-0 left-0 right-0 h-[3px] z-[60] pointer-events-none">
-        <div
-          ref={barRef}
-          className="h-full origin-left bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 shadow-[0_0_12px_rgba(34,211,238,0.7)]"
-          style={{ transform: 'scaleX(0)' }}
-        />
-      </div>
     </>
   );
 };

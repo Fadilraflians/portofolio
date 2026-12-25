@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import type { Project } from '../types';
-import ProjectArcGallery from './ProjectArcGallery';
+import ProjectShowcase from './ProjectShowcase';
 import ProjectDetailModal from './ProjectDetailModal';
+import './SectionHead.css';
 import './ProjectsSection.css';
 
 const projectsData: Project[] = [
@@ -18,6 +19,8 @@ const projectsData: Project[] = [
     ],
     tags: ['Game Development', 'Web Application', 'Next.js', 'React', 'TypeScript', 'Three.js'],
     imageUrl: '/project-apex-motorsports.webp',
+    ratio: 0.733,
+    tone: '#e0283a',
     sourceUrl: 'https://github.com/Fadilraflians/Apex-motorsports',
   },
   {
@@ -33,6 +36,8 @@ const projectsData: Project[] = [
     ],
     tags: ['AI Agent', 'Web Application', 'React', 'TypeScript', 'Three.js', '3D Visualization'],
     imageUrl: '/project-kantor-agent.webp',
+    ratio: 0.74,
+    tone: '#f0a02c',
     sourceUrl: 'https://github.com/Fadilraflians/Kantor-Agent',
     liveUrl: 'https://kantor-agent-liard.vercel.app',
   },
@@ -48,6 +53,8 @@ const projectsData: Project[] = [
     ],
     tags: ['Web Application', 'Dashboard', 'React', 'Oracle', 'AI Chatbot'],
     imageUrl: '/project-dashboard.svg',
+    ratio: 1.6,
+    tone: '#22b8e6',
     sourceUrl: 'https://github.com/Fadilraflians/Dashboard-Custom',
   },
   {
@@ -64,6 +71,8 @@ const projectsData: Project[] = [
     ],
     tags: ['Machine Learning', 'Computer Vision', 'Web Application', 'Python', 'CNN', 'FastAPI'],
     imageUrl: '/project-buah-naga.svg',
+    ratio: 1.6,
+    tone: '#ec2f7b',
     sourceUrl: 'https://github.com/Fadilraflians/App-buah-naga',
   },
   {
@@ -80,6 +89,8 @@ const projectsData: Project[] = [
     ],
     tags: ['Web Application', 'FastAPI', 'MySQL', 'InJourney Airports', 'Workflow Automation'],
     imageUrl: '/spacio-project.png',
+    ratio: 1.917,
+    tone: '#3d9be0',
     sourceUrl: 'https://github.com/Fadilraflians/Aplikasi-meeting-ai',
   },
   {
@@ -95,6 +106,8 @@ const projectsData: Project[] = [
     ],
     tags: ['React', 'Web Application', 'UI/UX Design', 'Cart System'],
     imageUrl: '/project-ecommerce.jpg',
+    ratio: 1.5,
+    tone: '#d8a878',
     sourceUrl: 'https://github.com/Fadilraflians/Aplikasi-E-Commers',
   },
   {
@@ -110,6 +123,8 @@ const projectsData: Project[] = [
     ],
     tags: ['Mobile App', 'Finance Tracking', 'Product Design', 'Analytics'],
     imageUrl: '/project-duitflow.jpg',
+    ratio: 1.5,
+    tone: '#c07a3c',
     sourceUrl: 'https://github.com/Fadilraflians/Apps-Duitflow',
   },
   {
@@ -125,6 +140,8 @@ const projectsData: Project[] = [
     ],
     tags: ['System & UMKM', 'Digitalization', 'Ordering System', 'Workflow'],
     imageUrl: '/project-warungin.jpg',
+    ratio: 1.333,
+    tone: '#5fa84a',
     sourceUrl: 'https://github.com/FairX/warungin',
   },
 ];
@@ -145,13 +162,12 @@ const ProjectsSection: React.FC = () => {
         
         {/* Section Header */}
         <div className="pj-head">
-          <p className="pj-eyebrow"><i /><span>(04)</span> Project Archive<em> &middot; Selected Works</em><i /></p>
           <h2 className="pj-title">
             <span className="pj-title-a">Proyek</span>{' '}
             <span className="pj-title-b">Pilihan</span>
           </h2>
           <p className="pj-intro">
-            Geser galeri untuk menjelajahi proyek web, game 3D, agen AI, machine learning, aplikasi, dan digitalisasi UMKM.
+            Dari game balap 3D dan kantor agen AI sampai klasifikasi buah naga. Geser untuk berkeliling, klik untuk membuka.
           </p>
         </div>
 
@@ -176,14 +192,13 @@ const ProjectsSection: React.FC = () => {
             );
           })}
         </div>
-
-        <ProjectArcGallery
-          key={selectedCategory}
-          projects={filteredProjects}
-          onOpenDetail={(project) => setActiveProjectModal(project)}
-        />
-
       </div>
+
+      <ProjectShowcase
+        key={selectedCategory}
+        projects={filteredProjects}
+        onOpenDetail={setActiveProjectModal}
+      />
 
       {/* Project Detail Lightbox Modal */}
       <ProjectDetailModal

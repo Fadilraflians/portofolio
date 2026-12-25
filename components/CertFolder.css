@@ -1,5 +1,5 @@
 /* =====================================================================
-   CertFolder — purple file folder with real certificate previews,
+   CertFolder — graphite steel file folder with real certificate previews,
    paper label + verified stamp; opens into a fan of certificate cards.
    ===================================================================== */
 
@@ -26,11 +26,12 @@
   position: absolute;
   inset: 26px 0 0 0;
   border-radius: 28px;
-  background: linear-gradient(165deg, #5b45d6 0%, #4632bd 55%, #38289b 100%);
+  background: linear-gradient(165deg, #1d2b3b 0%, #121c29 55%, #0a111b 100%);
+  border: 1px solid rgba(148, 163, 184, 0.14);
   box-shadow:
-    0 30px 70px -10px rgba(76, 52, 214, 0.55),
-    0 10px 30px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    0 30px 70px -18px rgba(8, 145, 178, 0.32),
+    0 10px 30px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(226, 232, 240, 0.12);
   transition: transform 0.45s cubic-bezier(0.2, 1, 0.3, 1), box-shadow 0.45s ease;
 }
 
@@ -41,9 +42,11 @@
   height: 54px;
   padding: 0 28px;
   border-radius: 18px 18px 0 0;
-  background: linear-gradient(180deg, #6550e0 0%, #5b45d6 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  color: #fff;
+  background: linear-gradient(180deg, #24364a 0%, #1d2b3b 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-bottom: 0;
+  box-shadow: inset 0 1px 0 rgba(226, 232, 240, 0.16);
+  color: #e2e8f0;
   font-weight: 800;
   font-size: 17px;
   letter-spacing: -0.01em;
@@ -68,7 +71,7 @@
   padding: 4px;
   border-radius: 9px;
   background: #fdfcf9;
-  box-shadow: 0 10px 24px rgba(10, 6, 40, 0.35), 0 2px 6px rgba(10, 6, 40, 0.25);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
   transition: transform 0.55s cubic-bezier(0.2, 1, 0.3, 1);
 }
 .cf-paper img {
@@ -93,10 +96,13 @@
   height: 196px;
   z-index: 3;
   border-radius: 26px;
-  background: linear-gradient(180deg, rgba(122, 101, 240, 0.95) 0%, rgba(92, 70, 214, 0.97) 100%);
+  background: linear-gradient(180deg, rgba(38, 56, 76, 0.94) 0%, rgba(17, 27, 40, 0.97) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    0 -12px 30px rgba(20, 10, 60, 0.32);
+    inset 0 1px 0 rgba(186, 230, 253, 0.28),
+    0 -12px 30px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   transform-origin: 50% 100%;
   transition: transform 0.5s cubic-bezier(0.2, 1, 0.3, 1);
 }
@@ -105,7 +111,7 @@
   position: absolute;
   inset: 12px;
   border-radius: 18px;
-  border: 1.5px dashed rgba(255, 255, 255, 0.28);
+  border: 1px dashed rgba(148, 163, 184, 0.28);
   pointer-events: none;
 }
 .cf-front::after {
@@ -113,8 +119,12 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1.2px);
-  background-size: 14px 14px;
+  background-image:
+    linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.55) 30%, rgba(248, 250, 252, 0.9) 50%, rgba(103, 232, 249, 0.55) 70%, transparent),
+    radial-gradient(circle, rgba(226, 232, 240, 0.06) 1px, transparent 1.2px);
+  background-repeat: no-repeat, repeat;
+  background-position: 0 0, 0 0;
+  background-size: 100% 1px, 14px 14px;
   pointer-events: none;
 }
 
@@ -122,13 +132,13 @@
 .cf-label {
   position: absolute;
   left: 30px;
-  top: 28px;
+  top: 18px;
   width: 66%;
   z-index: 1;
   padding: 14px 16px 12px;
   border-radius: 10px;
-  background: #fdfcf8;
-  box-shadow: 0 10px 22px rgba(20, 10, 60, 0.28), 0 2px 5px rgba(20, 10, 60, 0.18);
+  background: #f4f6f8;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4), 0 2px 5px rgba(0, 0, 0, 0.25);
   transform: rotate(-2.5deg);
   transition: transform 0.5s cubic-bezier(0.2, 1, 0.3, 1);
 }
@@ -140,8 +150,8 @@
   width: 64px;
   height: 18px;
   border-radius: 3px;
-  background: rgba(196, 181, 253, 0.82);
-  box-shadow: 0 1px 3px rgba(20, 10, 60, 0.15);
+  background: rgba(125, 211, 252, 0.6);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
   transform: translateX(-50%) rotate(2deg);
 }
 .cf-eyebrow {
@@ -149,24 +159,26 @@
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #7c5cf6;
+  color: #0e7490;
+  font-family: 'Fira Code', ui-monospace, monospace;
+  font-weight: 500;
   white-space: nowrap;
 }
 .cf-title {
   margin-top: 6px;
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.02em;
-  color: #16123a;
+  color: #0b1220;
 }
 .cf-rule {
   margin: 9px 0 7px;
-  border-top: 1.5px dashed #c4b5fd;
+  border-top: 1px dashed #94a3b8;
 }
 .cf-sub {
   font-size: 11px;
-  color: #6b6587;
+  color: #475569;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -175,15 +187,16 @@
 .cf-count {
   position: absolute;
   left: 30px;
-  bottom: 24px;
+  bottom: 20px;
   z-index: 1;
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #fff;
+  color: #e2e8f0;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
+.cf-count svg { color: #67e8f9; }
 
 /* round "VERIFIED" stamp */
 .cf-stamp {
@@ -197,11 +210,11 @@
   transform: rotate(-12deg);
   transition: transform 0.5s cubic-bezier(0.2, 1, 0.3, 1);
 }
-.cf-stamp-ring { fill: none; stroke: rgba(255, 255, 255, 0.8); stroke-width: 2; }
+.cf-stamp-ring { fill: none; stroke: rgba(103, 232, 249, 0.75); stroke-width: 2; }
 .cf-stamp-dashed { stroke-width: 1.2; stroke-dasharray: 3 3; opacity: 0.8; }
-.cf-stamp-text { fill: rgba(255, 255, 255, 0.95); font-size: 11px; font-weight: 800; letter-spacing: 2px; }
+.cf-stamp-text { fill: rgba(165, 243, 252, 0.92); font-size: 11px; font-weight: 800; letter-spacing: 2px; }
 .cf-stamp-small { font-size: 7px; letter-spacing: 1.6px; font-weight: 700; }
-.cf-stamp-check { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.cf-stamp-check { fill: none; stroke: #e0f2fe; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* hover / keyboard focus: papers rise and fan, the pocket opens toward you */
 .cf-folder:not(.cf-folder-replica):hover .cf-back,
@@ -215,7 +228,7 @@
 .cf-folder:hover .cf-front, .cf-folder:focus-visible .cf-front { transform: rotateX(-14deg); }
 .cf-folder:hover .cf-label, .cf-folder:focus-visible .cf-label { transform: rotate(-1deg) translateY(-2px); }
 .cf-folder:hover .cf-stamp, .cf-folder:focus-visible .cf-stamp { transform: rotate(-4deg) scale(1.04); }
-.cf-folder:focus-visible .cf-back { outline: 2px solid #a78bfa; outline-offset: 4px; }
+.cf-folder:focus-visible .cf-back { outline: 2px solid #22d3ee; outline-offset: 4px; }
 
 /* ── Hint pill ──────────────────────────────────────────────────────── */
 .cf-hint {
@@ -225,8 +238,8 @@
   gap: 9px;
   padding: 9px 18px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(15, 23, 42, 0.55);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #cbd5e1;
@@ -237,8 +250,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #a78bfa;
-  box-shadow: 0 0 10px #a78bfa;
+  background: #22d3ee;
+  box-shadow: 0 0 10px #22d3ee;
 }
 
 /* ── Open state ─────────────────────────────────────────────────────── */
@@ -255,7 +268,7 @@
 .cf-overlay-bg {
   position: absolute;
   inset: 0;
-  background: rgba(4, 3, 15, 0.84);
+  background: rgba(3, 6, 12, 0.86);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   opacity: 0;
@@ -307,7 +320,7 @@
 .cf-overlay.is-open .cf-card:hover,
 .cf-overlay.is-open .cf-card:focus-visible {
   transform: translateY(-10px) scale(1.04) rotate(0deg);
-  box-shadow: 0 34px 80px rgba(124, 92, 246, 0.45), 0 0 0 2px rgba(167, 139, 250, 0.7);
+  box-shadow: 0 34px 80px rgba(8, 145, 178, 0.38), 0 0 0 2px rgba(103, 232, 249, 0.7);
   outline: none;
 }
 .cf-overlay.is-closing .cf-card {
@@ -335,7 +348,7 @@
   top: 50%;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(22, 18, 58, 0.82);
+  background: rgba(5, 7, 11, 0.85);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -353,7 +366,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #7c5cf6;
+  color: #0e7490;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -364,7 +377,7 @@
   font-size: 13px;
   font-weight: 800;
   line-height: 1.35;
-  color: #1e1b4b;
+  color: #0b1220;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -415,7 +428,7 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(3, 7, 18, 0.92);
+  background: rgba(3, 6, 12, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -427,8 +440,8 @@
   flex-direction: column;
   border-radius: 16px;
   overflow: hidden;
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(99, 102, 241, 0.3);
+  background: linear-gradient(160deg, #0f1724 0%, #070b12 100%);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(148, 163, 184, 0.18);
 }
 .cf-lightbox-head {
   display: flex;
@@ -436,15 +449,17 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 20px;
-  border-bottom: 1px solid rgba(99, 102, 241, 0.2);
-  background: linear-gradient(135deg, rgba(67, 56, 202, 0.15) 0%, rgba(99, 102, 241, 0.08) 100%);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(15, 23, 42, 0.5);
 }
 .cf-lightbox-eyebrow {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #818cf8;
+  color: #67e8f9;
+  font-family: 'Fira Code', ui-monospace, monospace;
+  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

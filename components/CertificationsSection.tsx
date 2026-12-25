@@ -1,11 +1,12 @@
-import React from 'react';
-import CertFolder from './CertFolder';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
 import type { Certification } from '../types';
-
-/* ─── Data ─────────────────────────────────────────────────────────────── */
+import './SectionHead.css';
+import './CertificationsSection.css';
 
 // Details match the certificate PDFs in /public/certificates (thumbnails in /thumbs).
-const GROUP_A: Certification[] = [
+const CERTIFICATES: Certification[] = [
   {
     title: 'Intelligent by Design: Build an AI Agent',
     issuer: 'IBM SkillsBuild',
@@ -38,9 +39,6 @@ const GROUP_A: Certification[] = [
     skills: ['Azure AI', 'Artificial Intelligence'],
     credentialUrl: '/certificates/microsoft-ai-fundamentals.pdf',
   },
-];
-
-const GROUP_B: Certification[] = [
   {
     title: 'Intensive Bootcamp Microsoft Excel (Intermediate)',
     issuer: 'Karirnex · PT Ebiz Karisma Internasional',
@@ -75,48 +73,84 @@ const GROUP_B: Certification[] = [
   },
 ];
 
-/* ─── Section ───────────────────────────────────────────────────────────── */
+/** First-page preview rendered from the PDF: /certificates/x.pdf -> /certificates/thumbs/x.webp */
+const thumbOf = (cert: Certification) =>
+  cert.credentialUrl?.replace('/certificates/', '/certificates/thumbs/').replace(/\.pdf$/i, '.webp');
 
-const CertificationsSection: React.FC = () => (
-  <section id="certifications" className="py-24 relative z-10 overflow-visible">
-    {/* ambient glows */}
-    <div className="absolute top-1/3 left-[5%]  w-[min(500px,90vw)] h-[500px] bg-indigo-600/[0.07] rounded-full blur-[140px] pointer-events-none" />
-    <div className="absolute top-1/3 right-[5%] w-[500px] h-[500px] bg-violet-600/[0.07]  rounded-full blur-[140px] pointer-events-none" />
+/* The whole certificate (PDF), over the page. */
+const Viewer: React.FC<{ cert: Certification; onClose: () => void }> = ({ cert, onClose }) => {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+      before?.focus?.({ preventScroll: true });
+    };
+  }, [onClose]);
 
-    <div className="container mx-auto px-4 sm:px-6 xl:px-12">
-
-      {/* ── header ── */}
-      <div className="text-center max-w-2xl mx-auto mb-20 space-y-3">
-        <span className="text-xs font-semibold uppercase tracking-widest text-indigo-400 font-mono">
-          VERIFIED CREDENTIALS
-        </span>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white">
-          Lisensi &amp; <span className="gradient-text-cyan">Sertifikasi</span>
-        </h2>
-        <p className="text-base text-slate-400">
-          Sertifikat dari IBM, Microsoft, Hacktiv8, Komdigi, Telkom Indonesia, Dicoding, dan Karirnex.
-          Klik folder untuk membuka sertifikat.
-        </p>
+  return createPortal(
+    <div className="cw-back" onClick={onClose}>
+      <div className="cw-view" role="dialog" aria-modal="true" aria-label={cert.title} onClick={(event) => event.stopPropagation()}>
+        <header>
+          <div>
+            <h3>{cert.title}</h3>
+            <p>{cert.issuer.replace(' · ', ', ')}, {cert.date}{cert.credentialId ? `. Nomor ${cert.credentialId}` : ''}</p>
+          </div>
+          <a href={cert.credentialUrl} target="_blank" rel="noopener noreferrer">Buka di tab baru</a>
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Tutup sertifikat"><X aria-hidden="true" /></button>
+        </header>
+        <iframe src={cert.credentialUrl} title={cert.title} />
       </div>
+    </div>,
+    document.body,
+  );
+};
 
-      {/* ── two folders, four certificates each ── */}
-      <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-16 lg:gap-20">
-        <CertFolder
-          certs={GROUP_A}
-          no={1}
-          label="AI & Machine Learning"
-          sublabel="IBM · Hacktiv8 · Komdigi · Microsoft"
-        />
-        <CertFolder
-          certs={GROUP_B}
-          no={2}
-          label="Web, Data & Tech"
-          sublabel="Karirnex · Telkom · IBM · Dicoding"
-        />
-      </div>
+/* A private gallery: every certificate framed in brass, each under its own picture lamp.
+   The lamps go on one after another as the wall comes into view. */
+const CertificationsSection: React.FC = () => {
+  const wallRef = useRef<HTMLUListElement>(null);
+  const [open, setOpen] = useState<Certification | null>(null);
 
-    </div>
-  </section>
-);
+  useEffect(() => {
+    const wall = wallRef.current;
+    if (!wall) return undefined;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-lit');
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.35 });
+    Array.from(wall.children).forEach((item) => io.observe(item));
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <section id="certifications" className="cw relative z-10" aria-labelledby="cw-heading">
+      <header className="pj-head">
+        <h2 id="cw-heading" className="pj-title">Lisensi &amp; <span className="pj-title-b">Sertifikasi</span></h2>
+      </header>
+      <ul ref={wallRef} className="cw-wall">
+        {CERTIFICATES.map((cert, i) => (
+          <li key={cert.credentialId} style={{ '--i': i % 4 } as React.CSSProperties}>
+            <button type="button" onClick={() => setOpen(cert)} aria-label={`Buka sertifikat ${cert.title}`}>
+              <span className="cw-lamp" />
+              <span className="cw-frame"><img src={thumbOf(cert)} alt="" loading="lazy" decoding="async" draggable={false} /></span>
+              <span className="cw-plate">{cert.title}</span>
+              <span className="cw-from">{cert.issuer.replace(' · ', ', ')}, {cert.date}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {open && <Viewer cert={open} onClose={() => setOpen(null)} />}
+    </section>
+  );
+};
 
 export default CertificationsSection;

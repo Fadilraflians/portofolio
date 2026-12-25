@@ -1,0 +1,12 @@
+.ft {
+  position: relative; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 40px; margin: 0; padding: 30px clamp(24px, 4.6vw, 108px) 38px;
+  background: var(--ink); color: var(--moss); font-family: 'Garamond Teks', Georgia, serif; font-size: 15px;
+}
+.ft::before { content: ''; position: absolute; top: 0; left: clamp(24px, 4.6vw, 108px); right: calc(clamp(24px, 4.6vw, 108px) + 12px); height: 1.6px; background: #a57c40; opacity: 0.55; }
+.ft::after { content: ''; position: absolute; top: -5px; right: clamp(24px, 4.6vw, 108px); width: 12px; height: 12px; border-radius: 50%; background: var(--ink); box-shadow: inset 0 0 0 2.4px #dcbd82; }
+.ft p { margin: 0; }
+.ft b { margin-right: 12px; font-family: var(--serif); font-size: 27px; font-weight: 600; letter-spacing: -0.02em; color: var(--ivory); }
+.ft em { color: var(--brass); }
+.ft button { padding: 8px 0; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; color: var(--ivory); cursor: pointer; transition: color 0.25s ease; }
+.ft button:hover { color: var(--brass); }
+.ft button:focus-visible { outline: 2px solid var(--ivory); outline-offset: 4px; border-radius: 3px; }

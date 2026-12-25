@@ -1,0 +1,85 @@
+/* Proyek: a curved wall of work. The room light is warm, with a touch of the colour (--tone) of the project in front. */
+@property --tone { syntax: '<color>'; inherits: true; initial-value: #4fcdb3; }
+
+.ps { --ease: cubic-bezier(0.2, 0.8, 0.2, 1); position: relative; isolation: isolate; margin-top: clamp(12px, 2vw, 28px); transition: --tone 0.9s ease; }
+.ps-light {
+  position: absolute; z-index: -1; left: 50%; top: -14%; width: min(1700px, 130vw); height: 108%; transform: translateX(-50%); pointer-events: none;
+  background:
+    radial-gradient(ellipse 44% 46% at 50% 38%, color-mix(in srgb, color-mix(in oklab, var(--tone) 32%, #dcbd82) 27%, transparent), transparent 74%),
+    radial-gradient(ellipse 60% 16% at 50% 68%, color-mix(in srgb, color-mix(in oklab, var(--tone) 32%, #dcbd82) 20%, transparent), transparent 76%);
+}
+
+.ps-wall {
+  position: relative; height: clamp(380px, 56vh, 600px); overflow: hidden; perspective: 1700px; touch-action: pan-y; cursor: grab; user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.ps-wall.is-dragging { cursor: grabbing; }
+.ps-frame {
+  --dim: 0;
+  position: absolute; left: 50%; top: 47%; padding: 0; border: 0; border-radius: 16px; background: #0a1712; cursor: pointer;
+  box-shadow: 0 50px 80px -30px rgba(0, 0, 0, 0.9);
+  transition: transform 0.85s var(--ease), opacity 0.5s ease;
+  -webkit-box-reflect: below 5px linear-gradient(transparent 84%, rgba(255, 255, 255, 0.2));
+}
+.ps-wall.is-dragging .ps-frame { transition: none; }
+.ps-frame img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; pointer-events: none; }
+/* neighbours sit in the dark; the picture in front is fully lit */
+.ps-frame::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #040b09; opacity: var(--dim); box-shadow: inset 0 0 0 1px rgba(245, 238, 223, 0.2); transition: opacity 0.6s ease; }
+.ps-frame.is-active::after { opacity: 1; background: none; }
+.ps-frame:not(.is-active):hover::after { opacity: calc(var(--dim) * 0.55); }
+.ps-frame:focus-visible { outline: 2px solid #6fdcc4; outline-offset: 5px; }
+.ps-open {
+  position: absolute; z-index: 1; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border-radius: 8px;
+  font-size: 13px; font-weight: 700; color: #040b09; background: #f5eedf; opacity: 0; transform: translateY(6px); transition: opacity 0.25s ease, transform 0.35s var(--ease);
+}
+.ps-open svg { width: 15px; height: 15px; }
+.ps-frame:hover .ps-open, .ps-frame:focus-visible .ps-open { opacity: 1; transform: none; }
+
+/* ---------- words ---------- */
+.ps-info {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 5vw, 88px);
+  width: min(1240px, 100% - 2 * clamp(16px, 4vw, 56px)); min-height: 196px; margin: clamp(26px, 2.8vw, 40px) auto 0;
+}
+.ps-name h3 { margin: 0; font-family: var(--serif); font-size: clamp(44px, 5.8vw, 92px); font-weight: 500; line-height: 0.9; letter-spacing: -0.045em; color: var(--ivory); }
+.ps-name h3 > span { display: inline-block; overflow: hidden; margin-right: 0.17em; padding: 0.04em 0.05em 0.14em 0; margin-bottom: -0.14em; vertical-align: top; }
+.ps-name h3 > span > span { display: inline-block; animation: psRise 0.8s var(--ease) both; }
+.ps-name p { margin: 16px 0 0; max-width: 46ch; font-size: 16px; line-height: 1.55; color: #bcc7ba; animation: psFade 0.7s ease 0.15s both; }
+.ps-text { padding-top: 8px; animation: psFade 0.7s ease 0.2s both; }
+.ps-text > p { margin: 0; font-size: 15.5px; line-height: 1.75; color: #bcc7ba; }
+.ps-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.ps-actions > * {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 18px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700;
+  color: #f5eedf; background: rgba(196, 209, 190, 0.14); cursor: pointer; transition: background-color 0.25s ease;
+}
+.ps-actions > *:hover { background: rgba(196, 209, 190, 0.26); }
+.ps-actions .ps-main { color: #040b09; background: #f5eedf; }
+.ps-actions .ps-main:hover { background: #fff; }
+.ps-actions svg { width: 16px; height: 16px; }
+.ps-actions > *:focus-visible, .ps-nav button:focus-visible { outline: 2px solid #6fdcc4; outline-offset: 3px; }
+@keyframes psRise { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes psFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- strip ---------- */
+.ps-nav { display: flex; align-items: center; justify-content: center; gap: 16px; width: min(1240px, 100% - 2 * clamp(16px, 4vw, 56px)); margin: clamp(4px, 0.8vw, 12px) auto 0; }
+.ps-arrow { display: grid; place-items: center; width: 48px; height: 48px; flex: none; padding: 0; border: 0; border-radius: 50%; color: #f5eedf; background: rgba(196, 209, 190, 0.14); transition: background-color 0.25s ease; }
+.ps-arrow:hover { background: rgba(196, 209, 190, 0.28); }
+.ps-arrow svg { width: 19px; height: 19px; }
+.ps-strip { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ps-strip button { position: relative; width: 58px; height: 58px; flex: none; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #0a1712; opacity: 0.42; transition: width 0.6s var(--ease), opacity 0.3s ease; }
+.ps-strip button:hover { opacity: 0.85; }
+.ps-strip button.is-active { width: 104px; opacity: 1; box-shadow: 0 0 0 2px #040b09, 0 0 0 4px var(--brass); }
+.ps-strip img { width: 100%; height: 100%; object-fit: cover; }
+
+@media (max-width: 760px) {
+  .ps-wall { height: 390px; }
+  .ps-frame { border-radius: 14px; -webkit-box-reflect: unset; }
+  .ps-open { display: none; }
+  .ps-info { grid-template-columns: minmax(0, 1fr); gap: 16px; min-height: 420px; align-content: start; }
+  .ps-arrow { display: none; }
+  .ps-strip { gap: 6px; width: 100%; }
+  .ps-strip button { flex: 1 1 0; width: auto; height: 44px; border-radius: 8px; }
+  .ps-strip button.is-active { width: auto; flex-grow: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps, .ps *, .ps *::after { transition: none !important; animation: none !important; }
+}

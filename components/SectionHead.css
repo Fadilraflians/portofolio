@@ -1,0 +1,9 @@
+/* The section heading, the same everywhere: ivory roman, then brass italic. */
+.pj-section {
+  padding: clamp(96px, 11vw, 160px) 0 clamp(80px, 9vw, 140px); font-family: 'Garamond Teks', Georgia, serif; color: var(--ivory);
+  background: linear-gradient(180deg, rgba(4, 11, 9, 0.55), rgba(5, 20, 16, 0.78) 30%, rgba(5, 20, 16, 0.78) 70%, rgba(4, 11, 9, 0.55));
+}
+.pj-head { margin: 0 auto clamp(40px, 5vw, 72px); padding: 0 20px; text-align: center; }
+.pj-title { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(56px, 8.4vw, 142px); line-height: 0.84; letter-spacing: -0.045em; color: var(--ivory); text-wrap: balance; }
+.pj-title-b { font-style: italic; color: var(--brass); letter-spacing: -0.035em; padding-right: 0.04em; }
+.pj-intro { max-width: 54ch; margin: 30px auto 0; font-size: clamp(15px, 1.1vw, 17px); line-height: 1.7; color: var(--sand); text-wrap: pretty; }

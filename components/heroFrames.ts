@@ -17,7 +17,7 @@
 
 export const FRAME_COUNT = 96;
 /* Bump whenever the frames are re-rendered, so browsers never show a cached old set. */
-const FRAME_VERSION = '2026-12-05j';
+const FRAME_VERSION = '2026-12-25a';
 const frameName = (i: number) => `frame-${String(i + 1).padStart(3, '0')}.webp?v=${FRAME_VERSION}`;
 const sdSrc = (i: number) => `/portrait-frames/sd/${frameName(i)}`;
 const hdSrc = (i: number) => `/portrait-frames/hd/${frameName(i)}`;
@@ -105,11 +105,13 @@ export function startFramePlayer({ track, canvas, figure, onReady, onFrame }: Fr
   let lastTime = 0;
   let lastReported = -1;
   let useHd = false;
-  /* How fast the turn is moving (progress per second, smoothed). During a hard
-     flick no new hd frames are decoded (the eye cannot follow detail at that
-     speed anyway); at any normal scrolling speed they are. */
+  /* How fast the turn is moving (progress per second, smoothed). Only a very hard
+     flick stops new hd frames from being decoded. */
   let speed = 0;
-  const FLICK = 0.45;
+  const FLICK = 1.6;
+  /* While turning, a sharp photo a frame or two away beats a soft one of the exact
+     angle: neighbouring frames differ by under four degrees. */
+  const NEAR = 3;
 
   const dropHd = () => {
     hd.forEach(release);
@@ -145,7 +147,7 @@ export function startFramePlayer({ track, canvas, figure, onReady, onFrame }: Fr
       hdSize = size;
       dropHd(); // decoded for the old size: re-decode at the new one
     }
-    hdRadius = Math.max(4, Math.min(16, Math.floor(HD_BUDGET / (width * height * 4) / 2) - 2));
+    hdRadius = Math.max(4, Math.min(20, Math.floor(HD_BUDGET / (width * height * 4) / 2) - 2));
   };
 
   /* ---------- painting: exactly one photo, never a blend ---------- */
@@ -162,12 +164,12 @@ export function startFramePlayer({ track, canvas, figure, onReady, onFrame }: Fr
 
   const paint = (position: number) => {
     const index = frameAt(position);
-    const sharp = useHd && !!hd[index];
-    const key = `${index}:${generation}:${sharp ? 1 : 0}`;
-    if (key === paintedKey) return;
-
-    const shown = sharp ? index : nearest(sd, index);
+    const close = useHd ? nearest(hd, index) : -1;
+    const sharp = close >= 0 && Math.abs(close - index) <= NEAR;
+    const shown = sharp ? close : nearest(sd, index);
     if (shown < 0) return;
+    const key = `${shown}:${generation}:${sharp ? 1 : 0}`;
+    if (key === paintedKey) return;
     const image = sharp ? hd[shown]! : sd[shown]!;
 
     context.clearRect(0, 0, canvas.width, canvas.height);
@@ -211,7 +213,6 @@ export function startFramePlayer({ track, canvas, figure, onReady, onFrame }: Fr
             if (disposed || size !== hdSize || Math.abs(i - now) > keep) { release(drawable); return; }
             release(hd[i]);
             hd[i] = drawable;
-            if (i === now) generation += 1; // only repaint when the frame on screen sharpens
             wake();
           })
           .catch(() => undefined)
@@ -315,6 +316,7 @@ export function startFramePlayer({ track, canvas, figure, onReady, onFrame }: Fr
       while (!disposed && cursor < order.length) {
         const index = order[cursor];
         cursor += 1;
+        if (hdBlobs[index]) continue;
         try {
           hdBlobs[index] = await fetchBlob(hdSrc(index), controller.signal);
           refreshHdWindow();
@@ -327,6 +329,13 @@ export function startFramePlayer({ track, canvas, figure, onReady, onFrame }: Fr
   sizeCanvas();
   readScroll();
   current = target;
+  // The first thing anyone sees: fetch its sharp version before everything else.
+  if (useHd) {
+    const first = frameAt(current);
+    fetchBlob(hdSrc(first), controller.signal)
+      .then((blob) => { hdBlobs[first] = blob; refreshHdWindow(); })
+      .catch(() => undefined);
+  }
   loadSd()
     .then(() => { if (!disposed && useHd) return loadHdBlobs(); return undefined; })
     .catch(() => undefined);

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import './components/theme.css';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import AboutSection from './components/AboutSection';
@@ -19,7 +20,7 @@ const App: React.FC = () => {
   const [mobile] = useState(() => isMobileViewport());
 
   return (
-    <div id="portfolio-root" className="min-h-screen bg-[#07090e] text-slate-100 font-sans selection:bg-cyan-500 selection:text-white relative">
+    <div id="portfolio-root" className="min-h-screen bg-[#040b09] text-[#f5eedf] font-sans selection:bg-[#dcbd82] selection:text-[#1d1405] relative">
       {/* Cursor glow and scroll progress */}
       <EffectsLayer />
       <ScrollReveal3D />
@@ -38,7 +39,7 @@ const App: React.FC = () => {
           {galaxy && (
             <div className="sticky top-0 h-screen w-full -mb-[100vh] z-0 pointer-events-none" aria-hidden="true">
               <Galaxy
-                starColors={['#ffffff', '#67e8f9', '#a78bfa', '#818cf8']}
+                starColors={['#fff6e0', '#dcbd82', '#6fdcc4', '#f5eedf']}
                 density={mobile ? 0.7 : 1}
                 layers={3}
                 glowIntensity={0.35}

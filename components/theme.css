@@ -1,0 +1,10 @@
+/* One palette for the whole page: racing green, brass, ivory; teal only for things that are "live". */
+:root {
+  --ink: #040b09; --panel: #0a1712; --wall: #0b2f26;
+  --ivory: #f5eedf; --sand: #b4c0b3; --moss: #8a9a8d;
+  --brass: #dcbd82; --brass-deep: #8a642f; --teal: #6fdcc4;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --brass-plate: linear-gradient(110deg, #c99f5a, #f6e0ae 42%, #d2a968 78%, #e9cd93);
+  /* the fluted wall used behind Tentang and Sertifikasi */
+  --flutes: repeating-linear-gradient(90deg, #061c16 0, #0a2b22 7px, #12443a 34px, #175246 46px, #0c3228 58px, #061c16 64px);
+}

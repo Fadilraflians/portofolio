@@ -14,6 +14,10 @@ export interface Project {
   keyHighlights?: string[];
   tags: string[];
   imageUrl: string;
+  /** width / height the picture is shown at in the gallery */
+  ratio?: number;
+  /** colour the gallery is lit with while this project is in front */
+  tone?: string;
   liveUrl?: string;
   sourceUrl?: string;
 }
