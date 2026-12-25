@@ -1,8 +1,10 @@
-// Piece-by-piece armour animation. Everything visible is a function of one timeline position
-// (`time`), so suiting up and taking the armour off are the same animation in two directions.
+// Piece-by-piece armour animation. The parts are solid (see armorPlates.ts): they tumble in on their rockets, swing
+// open, and close around him. Everything visible is a function of one timeline position (`time`), so suiting up and
+// taking the armour off are the same animation in two directions.
 // While the figure rests, ArmorReveal (underneath) draws it and plays the nanotech reveal under the pointer.
 import { useEffect, useRef, useState } from 'react';
 import ArmorReveal from './ArmorReveal';
+import { createArmorPlates, MAX_FLYING, type ArmorPlates } from './armorPlates';
 
 // Both images share this coordinate space (see public/*-hero.webp).
 const W = 944;
@@ -20,55 +22,46 @@ const COOL = 0.9; // seconds the glowing seams take to cool after locking
 const MAX_PARTICLES = 700;
 const UNDO_SPEED = 1.6; // taking the armour off runs a little faster
 
-// coarse grid used to find where the figures are, for cutting the pieces
-const FIELD = 3; // image units per cell
-const FW = Math.ceil(W / FIELD);
-const FH = Math.ceil(H / FIELD);
-
 interface PieceDef {
   at: number; // take-off time, seconds
   from: [number, number]; // where the piece appears, far away from the body
   spin: number; // roll at take-off (rad)
   bend: number; // how far, and to which side, the flight path curves
-  poly: number[]; // x, y pairs; neighbours share edges, both images are cut along them
+  part: number; // its number in public/ironman-plates.webp
 }
 
 const PIECES: PieceDef[] = [
   // gloves
-  { at: 0, from: [-430, 820], spin: -2.2, bend: 0.4, poly: [0, 420, 31, 465, 159, 486, 177, 476, 195, 501, 214, 515, 240, 540, 233, 671, 0, 650] },
-  { at: 0.18, from: [1380, 900], spin: 2.2, bend: -0.4, poly: [830, 568, 783, 580, 763, 603, 727, 620, 713, 748, 944, 740, 944, 500] },
+  { at: 0, from: [-430, 820], spin: -2.2, bend: 0.4, part: 9 },
+  { at: 0.16, from: [1380, 900], spin: 2.2, bend: -0.4, part: 10 },
   // boots
-  { at: 0.55, from: [-300, 1560], spin: -1.8, bend: -0.35, poly: [287, 884, 342, 887, 392, 893, 407, 881, 405, 913, 392, 936, 389, 1018, 290, 1030] },
-  { at: 0.72, from: [1120, 1640], spin: 1.9, bend: 0.35, poly: [329, 1155, 374, 1165, 392, 1200, 409, 1200, 404, 1310, 284, 1310, 284, 1180] },
+  { at: 0.48, from: [-300, 1560], spin: -1.8, bend: -0.35, part: 0 },
+  { at: 0.63, from: [1120, 1640], spin: 1.9, bend: 0.35, part: 1 },
   // forearms
-  { at: 1.05, from: [-440, 60], spin: -1.7, bend: 0.35, poly: [279, 369, 284, 398, 327, 426, 316, 451, 214, 515, 195, 501, 177, 476, 159, 486, 194, 404] },
-  { at: 1.2, from: [1400, 120], spin: 1.7, bend: -0.35, poly: [708, 426, 782, 476, 830, 568, 783, 580, 763, 603, 682, 526, 646, 463, 660, 467] },
+  { at: 0.92, from: [-440, 60], spin: -1.7, bend: 0.35, part: 11 },
+  { at: 1.06, from: [1400, 120], spin: 1.7, bend: -0.35, part: 12 },
   // calves
-  { at: 1.5, from: [-420, 1250], spin: -1.5, bend: -0.4, poly: [453, 769, 453, 776, 440, 803, 427, 835, 407, 881, 392, 893, 342, 887, 287, 884, 298, 781] },
-  { at: 1.66, from: [1380, 1420], spin: 1.4, bend: 0.4, poly: [511, 977, 495, 1060, 434, 1150, 409, 1200, 392, 1200, 374, 1165, 329, 1155, 324, 1140, 374, 1060, 377, 982] },
+  { at: 1.32, from: [-420, 1250], spin: -1.5, bend: -0.4, part: 2 },
+  { at: 1.46, from: [1380, 1420], spin: 1.4, bend: 0.4, part: 3 },
   // knees and upper shins
-  { at: 1.95, from: [-400, 760], spin: -1.4, bend: 0.45, poly: [306, 699, 372, 692, 388, 655, 445, 650, 472, 690, 455, 737, 453, 769, 298, 781] },
-  { at: 2.1, from: [1360, 1000], spin: 1.5, bend: -0.45, poly: [434, 815, 439, 810, 494, 800, 516, 845, 534, 850, 514, 960, 511, 977, 377, 982, 378, 960, 392, 935, 396, 900, 419, 850] },
+  { at: 1.72, from: [-400, 760], spin: -1.4, bend: 0.45, part: 4 },
+  { at: 1.85, from: [1360, 1000], spin: 1.5, bend: -0.45, part: 5 },
   // thighs
-  { at: 2.4, from: [-440, 420], spin: -1.2, bend: -0.4, poly: [319, 625, 340, 532, 391, 485, 433, 505, 466, 530, 470, 601, 474, 650, 472, 690, 445, 650, 388, 655, 372, 692, 296, 707] },
-  { at: 2.55, from: [1400, 520], spin: 1.2, bend: 0.4, poly: [478, 640, 510, 592, 551, 561, 595, 602, 642, 628, 611, 703, 554, 810, 516, 845, 494, 800, 439, 810, 434, 815, 449, 785, 454, 740, 472, 690, 474, 650] },
+  { at: 2.11, from: [-440, 420], spin: -1.2, bend: -0.4, part: 6 },
+  { at: 2.24, from: [1400, 520], spin: 1.2, bend: 0.4, part: 7 },
   // upper arms
-  { at: 2.85, from: [-380, -160], spin: -1.5, bend: 0.3, poly: [299, 295, 326, 288, 366, 266, 399, 267, 404, 288, 388, 353, 361, 395, 327, 426, 284, 398, 279, 369] },
-  { at: 3, from: [1340, -160], spin: 1.5, bend: -0.3, poly: [641, 308, 674, 316, 698, 344, 708, 426, 660, 467, 639, 430, 642, 371] },
-  // hips, abdomen
-  { at: 3.3, from: [1250, 1300], spin: 1.1, bend: 0.45, poly: [397, 445, 455, 483, 556, 506, 599, 495, 631, 626, 595, 602, 551, 561, 510, 592, 478, 640, 470, 601, 466, 530, 433, 505, 391, 485, 340, 532] },
-  { at: 3.5, from: [-430, 640], spin: -1, bend: 0.35, poly: [380, 398, 435, 393, 479, 365, 495, 344, 530, 346, 525, 499, 455, 483, 397, 445] },
-  { at: 3.62, from: [1390, 640], spin: 1, bend: -0.35, poly: [530, 346, 561, 348, 578, 385, 616, 436, 627, 411, 608, 497, 599, 495, 556, 506, 525, 499] },
-  // chest: both halves slam together, then the collar
-  { at: 3.95, from: [-440, 200], spin: -0.9, bend: -0.3, poly: [531, 346, 495, 344, 479, 365, 435, 393, 380, 398, 388, 353, 404, 288, 408, 262, 531, 262] },
-  { at: 3.95, from: [1390, 240], spin: 0.9, bend: 0.3, poly: [645, 262, 641, 308, 642, 371, 627, 411, 616, 436, 578, 385, 561, 348, 531, 346, 531, 262] },
-  { at: 4.3, from: [520, -300], spin: 0.6, bend: 0.5, poly: [392, 204, 441, 185, 483, 166, 493, 191, 508, 211, 538, 231, 579, 210, 588, 186, 637, 222, 646, 249, 645, 262, 408, 262, 410, 245] },
+  { at: 2.51, from: [-380, -160], spin: -1.5, bend: 0.3, part: 13 },
+  { at: 2.64, from: [1340, -160], spin: 1.5, bend: -0.3, part: 14 },
+  // abdomen and hips
+  { at: 3.08, from: [-430, 640], spin: -1, bend: 0.35, part: 17 },
+  // chest, then the collar
+  { at: 3.48, from: [-440, 200], spin: -0.9, bend: -0.3, part: 20 },
+  { at: 3.78, from: [1380, 420], spin: 0.5, bend: 0.12, part: 19 },
   // shoulders
-  { at: 4.6, from: [-360, -240], spin: -1.3, bend: 0.35, poly: [293, 183, 392, 173, 410, 245, 399, 267, 366, 266, 326, 288, 299, 295] },
-  { at: 4.74, from: [1330, -220], spin: 1.3, bend: -0.35, poly: [637, 222, 731, 232, 734, 347, 698, 344, 674, 316, 641, 308, 646, 249] },
-  // helmet shell, then the faceplate closes over the face
-  { at: 5.1, from: [160, -300], spin: -0.8, bend: -0.45, poly: [455, 14, 612, 14, 596, 155, 585, 187, 574, 214, 531, 236, 499, 214, 482, 192, 472, 165, 461, 133, 455, 14, 483, 66, 483, 122, 479, 140, 487, 160, 493, 184, 494, 198, 505, 209, 514, 201, 546, 201, 552, 198, 558, 186, 566, 166, 579, 156, 585, 138, 583, 128, 585, 72, 559, 54, 551, 90, 522, 90, 511, 52, 483, 66] },
-  { at: 5.75, from: [1300, -120], spin: 0.9, bend: -0.4, poly: [483, 66, 511, 52, 522, 90, 551, 90, 559, 54, 585, 72, 583, 128, 585, 138, 579, 156, 566, 166, 558, 186, 552, 198, 546, 201, 514, 201, 505, 209, 494, 198, 493, 184, 487, 160, 479, 140, 483, 122] },
+  { at: 4.05, from: [-360, -240], spin: -1.3, bend: 0.35, part: 15 },
+  { at: 4.17, from: [1330, -220], spin: 1.3, bend: -0.35, part: 16 },
+  // the helmet closes around the head
+  { at: 4.55, from: [840, -380], spin: 0.5, bend: -0.3, part: 22 },
 ];
 const END = Math.max(...PIECES.map(p => p.at)) + FLIGHT + COOL;
 /** Moment the thrusters light. */
@@ -83,11 +76,12 @@ const JETS = [
 ];
 // lamps in the armour picture, kept dark until the suit powers up
 const REACTOR = {
-  seen: 3.95 + FLIGHT, // both chest halves are on
-  at: 4.3 + FLIGHT, // the collar locks
+  seen: PIECES.find(p => p.part === 20)!.at + FLIGHT, // the chest is on
+  at: PIECES.find(p => p.part === 19)!.at + FLIGHT, // the collar locks
   x: 531, y: 325, poly: [497, 308, 505, 302, 556, 308, 566, 322, 549, 350, 513, 346],
 };
-const FACEPLATE = PIECES.length - 1;
+/** Large parts turn less, so they stay readable: abdomen, chest, collar, helmet. */
+const CALM: Record<number, number> = { 17: 0.35, 20: 0.35, 19: 0.3, 22: 0.45 };
 const EYES = [
   { x: 504, y: 131, poly: [489, 124, 494, 123, 519, 131, 517, 137, 491, 132] },
   { x: 562, y: 133, poly: [579, 126, 576, 139, 549, 139, 547, 134] },
@@ -106,7 +100,7 @@ interface Sprite {
   cx: number; cy: number; rx: number; ry: number;
   cold: HTMLCanvasElement;
   hot: HTMLCanvasElement; // seams still glowing
-  shade: HTMLCanvasElement; // the piece seen edge-on or from the back
+  shadow: HTMLCanvasElement; // what it throws on the body just before it lands
   mask: HTMLCanvasElement; // area of the photo this piece replaces
 }
 
@@ -192,17 +186,6 @@ const buildFlame = (noise: Float32Array, seed: number) => {
   return c;
 };
 
-/** Coarse alpha of both figures together: where there is anything to reveal or cut. */
-const buildSolid = (images: HTMLImageElement[]) => {
-  const c = makeCanvas(FW, FH);
-  const g = c.getContext('2d', { willReadFrequently: true })!;
-  images.forEach(img => g.drawImage(img, 0, 0, W / FIELD, H / FIELD));
-  const data = g.getImageData(0, 0, FW, FH).data;
-  const solid = new Uint8Array(FW * FH);
-  for (let i = 0; i < solid.length; i++) solid[i] = data[i * 4 + 3] > 4 ? 1 : 0;
-  return solid;
-};
-
 /** Seamless smooth noise, 0..1, size 256 x 256. */
 const buildNoise = () => {
   const N = 256;
@@ -224,142 +207,137 @@ const buildNoise = () => {
   return out;
 };
 
-const distToPoly = (poly: number[], x: number, y: number) => {
-  let best = Infinity;
-  for (let i = 0; i < poly.length; i += 2) {
-    const ax = poly[i], ay = poly[i + 1];
-    const bx = poly[(i + 2) % poly.length], by = poly[(i + 3) % poly.length];
-    const dx = bx - ax, dy = by - ay;
-    const t = clamp01(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1));
-    best = Math.min(best, Math.hypot(x - ax - dx * t, y - ay - dy * t));
+interface PartMap {
+  /** Part number of every pixel of the picture. */
+  part: Uint8Array;
+  /** The same, 255 where the armour does not reach. */
+  metal: Uint8Array;
+  height: Uint8Array;
+  /** Any figure at all: 1. */
+  solid: Uint8Array;
+  /** Distance to the nearest joint between two parts, 0 .. 30. */
+  joint: Uint8Array;
+}
+
+const readMap = (plates: HTMLImageElement, photo: HTMLImageElement, armor: HTMLImageElement): PartMap => {
+  const read = (img: HTMLImageElement) => {
+    const g = makeCanvas(W, H).getContext('2d', { willReadFrequently: true })!;
+    g.drawImage(img, 0, 0, W, H);
+    return g.getImageData(0, 0, W, H).data;
+  };
+  const map = read(plates), a = read(armor), b = read(photo);
+  const N = W * H;
+  const part = new Uint8Array(N), metal = new Uint8Array(N), height = new Uint8Array(N), solid = new Uint8Array(N), joint = new Uint8Array(N).fill(30);
+  for (let i = 0; i < N; i++) {
+    part[i] = map[i * 4] >> 3;
+    height[i] = map[i * 4 + 1];
+    metal[i] = a[i * 4 + 3] > 110 ? part[i] : 255;
+    solid[i] = a[i * 4 + 3] > 4 || b[i * 4 + 3] > 4 ? 1 : 0;
   }
-  return best;
+  const meets = (i: number, k: number) => metal[i] !== metal[k] && metal[i] !== 255 && metal[k] !== 255;
+  for (let i = W; i < N - W; i++) if (meets(i, i + 1) || meets(i, i + W) || meets(i, i - 1) || meets(i, i - W)) joint[i] = 0;
+  for (let i = W + 1; i < N; i++) joint[i] = Math.min(joint[i], joint[i - 1] + 1, joint[i - W] + 1);
+  for (let i = N - W - 2; i > 0; i--) joint[i] = Math.min(joint[i], joint[i + 1] + 1, joint[i + W] + 1);
+  return { part, metal, height, solid, joint };
 };
 
-/** Pixels no polygon covers go to the nearest piece, so no shred is ever left behind. */
-const strayCells = (solid: Uint8Array): number[][] => {
-  const probe = makeCanvas(1, 1).getContext('2d')!;
-  const paths = PIECES.map(({ poly }) => {
-    const p = new Path2D();
-    for (let i = 0; i < poly.length; i += 2) p.lineTo(poly[i], poly[i + 1]);
-    p.closePath();
-    return p;
-  });
-  // one label for the inside of each polygon keeps this cheap
-  const c = makeCanvas(FW, FH);
-  const g = c.getContext('2d', { willReadFrequently: true })!;
-  g.scale(1 / FIELD, 1 / FIELD);
-  paths.forEach(p => g.fill(p));
-  const covered = g.getImageData(0, 0, FW, FH).data;
-  const result: number[][] = PIECES.map(() => []);
-  for (let i = 0; i < solid.length; i++) {
-    if (!solid[i] || covered[i * 4 + 3] > 250) continue;
-    const x = (i % FW) * FIELD, y = ((i / FW) | 0) * FIELD;
-    const cx = x + FIELD / 2, cy = y + FIELD / 2;
-    if (paths.some(p => probe.isPointInPath(p, cx, cy))) continue;
-    let best = 0, bestD = Infinity;
-    PIECES.forEach((def, k) => {
-      const d = distToPoly(def.poly, cx, cy);
-      if (d < bestD) { bestD = d; best = k; }
-    });
-    result[best].push(x, y);
-  }
-  return result;
-};
-
-const buildSprite = (def: PieceDef, stray: number[], armor: HTMLImageElement): Sprite => {
-  const path = new Path2D();
-  let x0 = W, y0 = H, x1 = 0, y1 = 0;
-  for (let i = 0; i < def.poly.length; i += 2) {
-    const x = def.poly[i], y = def.poly[i + 1];
-    if (i) path.lineTo(x, y); else path.moveTo(x, y);
-    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
-  }
-  path.closePath();
-  const outline = new Path2D(path);
-  for (let i = 0; i < stray.length; i += 2) {
-    const x = stray[i], y = stray[i + 1];
-    path.rect(x, y, FIELD, FIELD);
-    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + FIELD); y1 = Math.max(y1, y + FIELD);
-  }
-  x0 -= 3; y0 -= 3; x1 += 3; y1 += 3;
-  const w = x1 - x0, h = y1 - y0;
-
-  const cold = makeCanvas(w, h);
-  const c = cold.getContext('2d')!;
-  c.translate(-x0, -y0);
-  c.fill(path, 'nonzero');
-  c.lineWidth = 4; // slight overlap hides the seams between neighbours
-  c.stroke(path);
-  c.globalCompositeOperation = 'source-in';
-  c.drawImage(armor, 0, 0, W, H);
-
-  // the seams glow where the piece has just been welded on
-  const mask = makeCanvas(w, h);
-  const m = mask.getContext('2d')!;
-  m.translate(-x0, -y0);
-  m.fill(path, 'nonzero');
-  m.lineWidth = 4;
-  m.stroke(path);
-
-  const hot = makeCanvas(w, h);
-  const g = hot.getContext('2d')!;
-  g.fillStyle = 'rgba(255,96,20,0.16)';
-  g.fillRect(0, 0, w, h);
-  g.translate(-x0, -y0);
-  g.lineJoin = 'round';
-  const seams: [number, string][] = [[26, 'rgba(255,80,10,0.22)'], [13, 'rgba(255,130,30,0.5)'], [4, 'rgba(255,225,160,0.95)']];
-  seams.forEach(([lineWidth, color]) => {
-    g.lineWidth = lineWidth;
-    g.strokeStyle = color;
-    g.stroke(outline);
-  });
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.globalCompositeOperation = 'destination-in';
-  g.drawImage(cold, 0, 0);
-
-  const shade = makeCanvas(w, h);
-  const d = shade.getContext('2d')!;
-  d.drawImage(cold, 0, 0);
-  d.globalCompositeOperation = 'source-in';
-  d.fillStyle = '#0a0b12';
-  d.fillRect(0, 0, w, h);
-
-  // the polygons have generous margins; fly the piece around its visible middle
-  // (measured on a small copy: reading the sprite itself back would take it off the GPU)
-  const probe = makeCanvas(w / FIELD, h / FIELD);
-  const pw = probe.width, ph = probe.height;
-  const pg = probe.getContext('2d', { willReadFrequently: true })!;
-  pg.drawImage(cold, 0, 0, pw, ph);
-  const alpha = pg.getImageData(0, 0, pw, ph).data;
-  let ax0 = pw, ay0 = ph, ax1 = 0, ay1 = 0;
-  for (let y = 0; y < ph; y++) {
-    for (let x = 0; x < pw; x++) {
-      if (alpha[(y * pw + x) * 4 + 3] < 60) continue;
+const buildSprite = (id: number, map: PartMap, armor: HTMLImageElement): Sprite => {
+  let x0 = W, y0 = H, x1 = 0, y1 = 0; // everything this part covers, photo included
+  let ax0 = W, ay0 = H, ax1 = 0, ay1 = 0; // only the metal
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (map.part[i] !== id || !map.solid[i]) continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      y1 = y;
+      if (map.metal[i] !== id) continue;
       if (x < ax0) ax0 = x;
       if (x > ax1) ax1 = x;
       if (y < ay0) ay0 = y;
-      if (y > ay1) ay1 = y;
+      ay1 = y;
     }
   }
-  const sx = w / pw, sy = h / ph;
+  x0 -= 3; y0 -= 3; x1 += 4; y1 += 4;
+  const w = x1 - x0, h = y1 - y0;
+  const area = new ImageData(w, h), seams = new ImageData(w, h);
+  for (let y = 3; y < h - 3; y++) {
+    for (let x = 3; x < w - 3; x++) {
+      const i = (y + y0) * W + x + x0, k = (y * w + x) * 4;
+      if (map.part[i] !== id || !map.solid[i]) continue;
+      area.data[k + 3] = 255;
+      // the joint glows where the part has just been locked on
+      const d = map.joint[i];
+      if (d >= 16) continue;
+      const core = clamp01(1 - d / 2.6), near = Math.pow(1 - d / 16, 2.4);
+      seams.data[k] = 255;
+      seams.data[k + 1] = 120 + 115 * core;
+      seams.data[k + 2] = 40 + 150 * core;
+      seams.data[k + 3] = 255 * Math.max(core * 0.95, near * 0.42);
+    }
+  }
+  const plain = makeCanvas(w, h);
+  plain.getContext('2d')!.putImageData(area, 0, 0);
+  // slightly larger than the part: hides the hairline between neighbours
+  const mask = makeCanvas(w, h);
+  const m = mask.getContext('2d')!;
+  for (let a = 0; a < 8; a++) m.drawImage(plain, Math.cos(a * Math.PI / 4) * 1.6, Math.sin(a * Math.PI / 4) * 1.6);
+  m.drawImage(plain, 0, 0);
+
+  const cold = makeCanvas(w, h);
+  const c = cold.getContext('2d')!;
+  c.drawImage(mask, 0, 0);
+  c.globalCompositeOperation = 'source-in';
+  c.drawImage(armor, -x0, -y0, W, H);
+
+  const hot = makeCanvas(w, h);
+  const g = hot.getContext('2d')!;
+  g.putImageData(seams, 0, 0);
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(cold, 0, 0);
+
+  // a small copy blown up again is a soft shadow
+  const shadow = makeCanvas(w / 16 + 4, h / 16 + 4);
+  const d = shadow.getContext('2d')!;
+  d.drawImage(cold, 2, 2, w / 16, h / 16);
+  d.globalCompositeOperation = 'source-in';
+  d.fillStyle = '#020605';
+  d.fillRect(0, 0, w, h);
+
   return {
-    x: x0, y: y0, w, h, cold, hot, shade, mask,
-    cx: x0 + ((ax0 + ax1 + 1) / 2) * sx, cy: y0 + ((ay0 + ay1 + 1) / 2) * sy,
-    rx: Math.max(8, ((ax1 - ax0) / 2) * sx), ry: Math.max(8, ((ay1 - ay0) / 2) * sy),
+    x: x0, y: y0, w, h, cold, hot, shadow, mask,
+    cx: (ax0 + ax1) / 2, cy: (ay0 + ay1) / 2, rx: Math.max(8, (ax1 - ax0) / 2), ry: Math.max(8, (ay1 - ay0) / 2),
   };
+};
+
+/** The armour with its lamps switched off, for the parts in the air. */
+const unlit = (armor: HTMLImageElement) => {
+  const c = makeCanvas(W, H);
+  const g = c.getContext('2d')!;
+  g.drawImage(armor, 0, 0, W, H);
+  [REACTOR.poly, ...EYES.map(e => e.poly)].forEach((poly) => {
+    g.beginPath();
+    for (let i = 0; i < poly.length; i += 2) g.lineTo(poly[i], poly[i + 1]);
+    g.closePath();
+    g.fillStyle = 'rgba(12,14,20,0.94)';
+    g.fill();
+  });
+  return c;
 };
 
 interface SuitUpProps {
   src: string;
   armorSrc: string;
+  /** Part numbers and relief of the armour picture. */
+  platesSrc?: string;
   /** true: put the armour on, false: take it off. */
   suited: boolean;
   /** Fires once, when the figure is first well inside the viewport. */
   onFirstView?: () => void;
 }
 
-const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
+const SuitUp = ({ src, armorSrc, platesSrc = '/ironman-plates.webp', suited, onFirstView }: SuitUpProps) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const suitedRef = useRef(suited);
@@ -409,7 +387,8 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
     let armor: HTMLImageElement | null = null;
     let sprites: Sprite[] = [];
     let particles: Particle[] = [];
-    let solid: Uint8Array = new Uint8Array(0);
+    let plates: ArmorPlates | null = null;
+    const slots = new Map<number, number>(); // piece -> tile it was drawn in this frame
     let told = { armored: suitedRef.current, moving: false };
     let time = suitedRef.current ? END : 0;
     let scale = 1;
@@ -467,10 +446,15 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
         dy: at.y + Math.cos(time * 27 + i * 2) * 2.2 * hover,
         vx: (b.x - a.x) / span,
         vy: (b.y - a.y) / span,
-        rot: def.spin * left * 1.6,
+        rot: def.spin * left * 0.9,
         // a tiny light in the distance that rushes past the camera and settles on the body
         grow: p >= 1 ? 1 : 0.1 + 1.2 * smooth(q / 0.72) - 0.16 * smooth((q - 0.72) / 0.28) - 0.14 * snap * snap,
-        flip: Math.cos(left * Math.PI * 2 * (i % 2 ? 1 : 1.5)),
+        // tumbling, slower and slower, until it faces the body
+        rx: left * (i % 3 ? 2.3 : -2.6) * (CALM[def.part] ?? 1),
+        ry: left * Math.PI * (i % 2 ? 2 : -2) * 1.15 * (CALM[def.part] ?? 1),
+        free: 1 - smooth((p - 0.8) / 0.2),
+        // the halves swing apart on the way in and slam shut
+        open: smooth((p - 0.46) / 0.22) * (1 - snap * snap),
         snap,
         heat: p < 1 ? 0 : 1 - smooth((time - def.at - FLIGHT) / COOL),
       };
@@ -505,7 +489,7 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
       return {
         x, y,
         thrust: clamp01(0.38 + speed / 1300),
-        width: Math.max(16, Math.min(46, Math.min(s.rx, s.ry) * 0.75)) * (0.25 + a.grow * 0.75),
+        width: Math.max(13, Math.min(27, Math.min(s.rx, s.ry) * 0.5)) * (0.25 + a.grow * 0.75),
         reach: Math.min(s.rx, s.ry) * 0.55 * a.grow,
       };
     };
@@ -524,7 +508,7 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
       const frame = Math.floor(now / 45 + i * 2);
       ctx.globalCompositeOperation = 'lighter';
       // light thrown on everything around it
-      stamp(ember, s.cx + a.dx, s.cy + a.dy, 300 * a.grow, alpha * (0.14 + 0.2 * e.thrust));
+      stamp(ember, s.cx + a.dx, s.cy + a.dy, 300 * a.grow, alpha * (0.06 + 0.1 * e.thrust));
       ctx.save();
       ctx.translate(s.cx + a.dx + e.x * e.reach, s.cy + a.dy + e.y * e.reach);
       ctx.rotate(Math.atan2(-e.x, e.y));
@@ -534,7 +518,7 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
         const tongue = flames[(frame + (k > 0 ? 3 : 0)) % flames.length];
         ctx.save();
         ctx.translate(k * e.width * 0.52, 0);
-        ctx.globalAlpha = alpha * 0.85;
+        ctx.globalAlpha = alpha * 0.55;
         ctx.drawImage(tongue, -e.width * 0.75, -4, e.width * 1.5, len);
         ctx.globalAlpha = alpha;
         ctx.drawImage(core, -e.width * 0.34, -4, e.width * 0.68, len * 0.48);
@@ -546,40 +530,30 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
       ctx.globalAlpha = 1;
     };
 
-    const drawPiece = (i: number, a: ReturnType<typeof pose>) => {
+    /** One half of a part, or both in the right order. */
+    const drawPiece = (i: number, a: ReturnType<typeof pose>, which: 'both' | 'front' | 'back') => {
       const s = sprites[i];
-      const flip = Math.sign(a.flip || 1) * Math.max(0.12, Math.abs(a.flip));
-      const alpha = smooth(a.p / 0.08);
-      // afterimages while it is fast
-      const fast = clamp01((Math.hypot(a.vx, a.vy) - 500) / 1500);
-      for (let ghost = fast > 0.05 ? 2 : 0; ghost >= 0; ghost--) {
-        ctx.save();
-        ctx.translate(s.cx + a.dx - a.vx * ghost * 0.012, s.cy + a.dy - a.vy * ghost * 0.012);
+      const slot = slots.get(i);
+      ctx.save();
+      ctx.globalAlpha = smooth(a.p / 0.08);
+      ctx.translate(s.cx + a.dx, s.cy + a.dy);
+      ctx.scale(a.grow, a.grow);
+      if (plates && slot !== undefined) {
+        const part = PIECES[i].part;
+        const span = plates.span(part);
+        const half = (back: boolean) => {
+          const t = plates!.tile(slot, back);
+          ctx.drawImage(plates!.canvas, t.sx, t.sy, t.size, t.size, -span / 2, -span / 2, span, span);
+        };
+        const turned = Math.cos(a.rx) * Math.cos(a.ry) < 0; // seen from behind: the back half is nearer
+        if (which !== 'both') half(which === 'back');
+        else { half(!turned); half(turned); }
+      } else if (which !== 'back') {
+        // no WebGL 2: the flat picture
         ctx.rotate(a.rot);
-        ctx.scale(a.grow * flip, a.grow);
-        ctx.translate(s.x - s.cx, s.y - s.cy);
-        ctx.globalAlpha = alpha * (ghost ? (0.2 * fast) / ghost : 1);
-        ctx.drawImage(s.cold, 0, 0);
-        if (!ghost) {
-          if (i === FACEPLATE) {
-            // lamps stay off until the suit is closed
-            ctx.translate(-s.x, -s.y);
-            EYES.forEach(e => fillPoly(e.poly, 'rgba(12,10,14,0.92)'));
-            ctx.translate(s.x, s.y);
-          }
-          const dark = flip < 0 ? 0.8 : 0.65 * (1 - flip);
-          if (dark > 0.01) {
-            ctx.globalAlpha = alpha * dark;
-            ctx.drawImage(s.shade, 0, 0);
-          }
-          if (a.snap > 0) {
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = a.snap;
-            ctx.drawImage(s.hot, 0, 0);
-          }
-        }
-        ctx.restore();
+        ctx.drawImage(s.cold, s.x - s.cx, s.y - s.cy);
       }
+      ctx.restore();
       ctx.globalAlpha = 1;
     };
 
@@ -638,7 +612,7 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
             const px = cx + a.dx + e.x * e.reach, py = cy + a.dy + e.y * e.reach;
             const qx = prev ? prev.x : px, qy = prev ? prev.y : py;
             // fire and smoke are laid along the whole stretch flown since the last frame
-            const want = (40 + 100 * e.thrust) * dt;
+            const want = (16 + 44 * e.thrust) * dt;
             const n = Math.floor(want) + (Math.random() < want % 1 ? 1 : 0);
             for (let k = 0; k < n; k++) {
               const t = Math.random();
@@ -669,7 +643,7 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
             const big = Math.min(1.5, 0.5 + (s.rx + s.ry) / 160);
             sparks(cx, cy, Math.round(16 * big), 420);
             // pressurised gas blown out of the joint
-            for (let k = 0; k < 14; k++) {
+            for (let k = 0; k < 7; k++) {
               const ang = Math.random() * Math.PI * 2;
               const ox = Math.cos(ang), oy = Math.sin(ang);
               const v = 120 + Math.random() * 160;
@@ -820,11 +794,21 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
         const flying = (a: typeof poses[number]) => a.p > 0 && a.p < 1;
         // far-away pieces swing around behind the body
         const behind = (a: typeof poses[number]) => flying(a) && a.grow < 0.62;
+        slots.clear();
+        const air = poses.map((_, i) => i).filter(i => flying(poses[i])).slice(0, MAX_FLYING);
+        air.forEach((i, slot) => slots.set(i, slot));
+        plates?.render(air.map((i) => {
+          const a = poses[i];
+          return { part: PIECES[i].part, rx: a.rx, ry: a.ry, rz: a.rot, open: a.open * 0.62, free: a.free };
+        }));
+        // open around him: the back half passes behind the body
+        const around = (a: typeof poses[number]) => a.p > 0.6;
         poses.forEach((a, i) => {
           if (!behind(a)) return;
           drawPlume(i, a, now, dir);
-          drawPiece(i, a);
+          drawPiece(i, a, 'both');
         });
+        poses.forEach((a, i) => { if (flying(a) && !behind(a) && around(a)) drawPiece(i, a, 'back'); });
 
         const key = poses.map(a => (a.p >= 1 ? 1 : 0)).join('');
         if (key !== bodyKey) {
@@ -858,7 +842,14 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
           if (!flying(a) || a.grow < 0.62) return;
           const p = sprites[i];
           const size = 420;
-          lctx.globalAlpha = 0.5 * smooth((a.p - 0.3) / 0.3);
+          // its shadow gathers under it as it closes in
+          const near = smooth((a.p - 0.5) / 0.35);
+          if (near > 0) {
+            const off = 16 * a.free;
+            lctx.globalAlpha = 0.62 * near;
+            lctx.drawImage(p.shadow, p.x - 32 + a.dx * 0.8 + off * 0.6, p.y - 32 + a.dy * 0.8 + off, p.w + 64, p.h + 64);
+          }
+          lctx.globalAlpha = 0.2 * smooth((a.p - 0.3) / 0.3);
           lctx.drawImage(ember, p.cx + a.dx - size / 2, p.cy + a.dy - size / 2, size, size);
         });
         ctx.drawImage(layer, kick.x, kick.y, layer.width / scale, layer.height / scale);
@@ -879,7 +870,7 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
           if (flying(a) && !behind(a)) drawPlume(i, a, now, dir);
         });
         poses.forEach((a, i) => {
-          if (flying(a) && !behind(a)) drawPiece(i, a);
+          if (flying(a) && !behind(a)) drawPiece(i, a, around(a) ? 'front' : 'both');
         });
         // the seams flare up as a piece hits
         ctx.globalCompositeOperation = 'lighter';
@@ -919,7 +910,7 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
     const warmUp = () => {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 0.004;
-      [...sprites.flatMap(p => [p.cold, p.hot, p.shade, p.mask]), ...flames, core, blue, fire, ember, smoke]
+      [...sprites.flatMap(p => [p.cold, p.hot, p.shadow, p.mask]), ...flames, core, blue, fire, ember, smoke]
         .forEach(c => ctx.drawImage(c, 0, 0, 2, 2));
       if (armor) ctx.drawImage(armor, 0, 0, 2, 2);
       draw(performance.now());
@@ -974,13 +965,23 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
 
     document.addEventListener('visibilitychange', wake);
 
-    Promise.all([loadImage(src), loadImage(armorSrc)]).then(([a, b]) => {
+    // cutting the parts is spread over several tasks, so scrolling stays smooth meanwhile
+    const breathe = () => new Promise<void>(resolve => { window.setTimeout(resolve, 0); });
+    Promise.all([loadImage(src), loadImage(armorSrc), loadImage(platesSrc)]).then(async ([a, b, c]) => {
       if (disposed) return;
+      const map = readMap(c, a, b);
+      const cutOut: Sprite[] = [];
+      for (const def of PIECES) {
+        await breathe();
+        if (disposed) return;
+        cutOut.push(buildSprite(def.part, map, b));
+      }
+      const solids = createArmorPlates(unlit(b), map.metal, map.height, W, H);
+      if (disposed) { solids?.dispose(); return; }
+      plates = solids;
+      sprites = cutOut;
       photo = a;
       armor = b;
-      solid = buildSolid([a, b]);
-      const stray = strayCells(solid);
-      sprites = PIECES.map((def, i) => buildSprite(def, stray[i], b));
       resize();
       warmUp();
       wake();
@@ -989,6 +990,7 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
 
     return () => {
       disposed = true;
+      plates?.dispose();
       cancelAnimationFrame(raf);
       window.clearTimeout(viewTimer);
       ro.disconnect();
@@ -997,7 +999,7 @@ const SuitUp = ({ src, armorSrc, suited, onFirstView }: SuitUpProps) => {
       document.removeEventListener('visibilitychange', wake);
       wakeRef.current = () => {};
     };
-  }, [src, armorSrc]);
+  }, [src, armorSrc, platesSrc]);
 
   return (
     <div ref={hostRef} className="relative w-full h-full" style={{ touchAction: 'pan-y' }}>

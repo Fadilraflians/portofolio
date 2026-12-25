@@ -14,8 +14,10 @@ export interface Project {
   keyHighlights?: string[];
   tags: string[];
   imageUrl: string;
-  /** width / height the picture is shown at in the gallery */
+  /** width / height of the picture itself, used where it is shown whole (detail view) */
   ratio?: number;
+  /** which part of the picture stays in view in the wide gallery frame (CSS object-position) */
+  focus?: string;
   /** colour the gallery is lit with while this project is in front */
   tone?: string;
   liveUrl?: string;

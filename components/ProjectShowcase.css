@@ -10,26 +10,38 @@
 }
 
 .ps-wall {
-  position: relative; height: clamp(380px, 56vh, 600px); overflow: hidden; perspective: 1700px; touch-action: pan-y; cursor: grab; user-select: none;
+  position: relative; height: clamp(380px, 61vh, 680px); overflow: hidden; perspective: 1700px; touch-action: pan-y; cursor: grab; user-select: none;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
 }
 .ps-wall.is-dragging { cursor: grabbing; }
+/* a gallery frame: solid brass edge, dark mat, a fine gold line, then the picture under glass */
 .ps-frame {
   --dim: 0;
-  position: absolute; left: 50%; top: 47%; padding: 0; border: 0; border-radius: 16px; background: #0a1712; cursor: pointer;
-  box-shadow: 0 50px 80px -30px rgba(0, 0, 0, 0.9);
-  transition: transform 0.85s var(--ease), opacity 0.5s ease;
+  position: absolute; left: 50%; top: 47%; padding: clamp(8px, 0.85vw, 14px); border: 0; border-radius: 10px; cursor: pointer;
+  background: linear-gradient(160deg, #0f2a21, #06120e 60%) padding-box, linear-gradient(135deg, #f7e3b5, #a57c40 22%, #e9cd93 45%, #7a5a2c 68%, #f0d9a5) border-box; border: 3px solid transparent;
+  box-shadow: 0 50px 80px -30px rgba(0, 0, 0, 0.9), 0 2px 0 rgba(0, 0, 0, 0.5);
+  transition: transform 0.85s var(--ease), opacity 0.5s ease, box-shadow 0.6s ease;
   -webkit-box-reflect: below 5px linear-gradient(transparent 84%, rgba(255, 255, 255, 0.2));
 }
 .ps-wall.is-dragging .ps-frame { transition: none; }
-.ps-frame img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; pointer-events: none; }
-/* neighbours sit in the dark; the picture in front is fully lit */
-.ps-frame::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #040b09; opacity: var(--dim); box-shadow: inset 0 0 0 1px rgba(245, 238, 223, 0.2); transition: opacity 0.6s ease; }
-.ps-frame.is-active::after { opacity: 1; background: none; }
+.ps-pic { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 3px; background: #0a1712; box-shadow: 0 0 0 1px rgba(220, 189, 130, 0.75), 0 0 0 4px rgba(4, 11, 9, 0.9); }
+.ps-pic img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: scale 1.2s var(--ease); }
+/* glass: shadow of the frame along the top, and one reflection that crosses when a picture comes to the front */
+.ps-pic::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 10px 22px -8px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(112deg, transparent 42%, rgba(255, 250, 235, 0.3) 50%, transparent 58%) 160% 0 / 260% 100% no-repeat;
+}
+.ps-frame.is-active .ps-pic::after { animation: psGlass 1.5s var(--ease) 0.25s both; }
+@keyframes psGlass { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+.ps-frame.is-active { box-shadow: 0 50px 80px -30px rgba(0, 0, 0, 0.9), 0 0 70px -10px color-mix(in srgb, color-mix(in oklab, var(--tone) 35%, #dcbd82) 45%, transparent); }
+.ps-frame.is-active:hover .ps-pic img { scale: 1.035; }
+/* neighbours hang in the dark; the one in front is fully lit */
+.ps-frame::after { content: ''; position: absolute; inset: -3px; border-radius: inherit; background: #040b09; opacity: var(--dim); transition: opacity 0.6s ease; }
+.ps-frame.is-active::after { opacity: 0; }
 .ps-frame:not(.is-active):hover::after { opacity: calc(var(--dim) * 0.55); }
 .ps-frame:focus-visible { outline: 2px solid #6fdcc4; outline-offset: 5px; }
 .ps-open {
-  position: absolute; z-index: 1; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border-radius: 8px;
+  position: absolute; z-index: 1; right: clamp(22px, 2vw, 32px); bottom: clamp(22px, 2vw, 32px); display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border-radius: 8px;
   font-size: 13px; font-weight: 700; color: #040b09; background: #f5eedf; opacity: 0; transform: translateY(6px); transition: opacity 0.25s ease, transform 0.35s var(--ease);
 }
 .ps-open svg { width: 15px; height: 15px; }
@@ -71,8 +83,8 @@
 .ps-strip img { width: 100%; height: 100%; object-fit: cover; }
 
 @media (max-width: 760px) {
-  .ps-wall { height: 390px; }
-  .ps-frame { border-radius: 14px; -webkit-box-reflect: unset; }
+  .ps-wall { height: min(290px, 66vw); }
+  .ps-frame { padding: 7px; border-width: 2px; -webkit-box-reflect: unset; }
   .ps-open { display: none; }
   .ps-info { grid-template-columns: minmax(0, 1fr); gap: 16px; min-height: 420px; align-content: start; }
   .ps-arrow { display: none; }

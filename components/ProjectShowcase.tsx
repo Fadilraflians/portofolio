@@ -12,8 +12,9 @@ const mod = (value: number, length: number) => ((value % length) + length) % len
 /* "SPACIO – Smart Meeting Room Booking System" reads better as a name plus a line below it. */
 const nameOf = (project: Project) => project.title.split(' – ')[0];
 
-/* A curved wall of work: every picture keeps its own proportions and hangs on the inside of a
-   large cylinder, so the neighbours turn towards the visitor. */
+/* A curved wall of work: identical wide frames hang on the inside of a large cylinder, so the
+   neighbours turn towards the visitor. Each picture says which part of it matters (`focus`). */
+const RATIO = 1.6;
 const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ projects, onOpenDetail }) => {
   const [active, setActive] = useState(0);
   const [drag, setDrag] = useState(0);
@@ -60,20 +61,17 @@ const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ projects, onOpenDetai
   const layout = useMemo(() => {
     const small = view.w < 760;
     const maxH = view.h * 0.86;
-    const maxW = small ? view.w * 0.8 : Math.min(view.w * 0.5, 760);
+    const maxW = small ? view.w * 0.86 : Math.min(view.w * 0.54, 880);
     const gap = small ? 18 : 40;
-    const box = projects.map((p) => {
-      const ratio = p.ratio ?? 1.5;
-      const width = Math.min(maxW, maxH * ratio);
-      return { width, height: width / ratio };
-    });
+    const width = Math.min(maxW, maxH * RATIO);
+    const box = { width, height: width / RATIO };
     const x = new Array<number>(n).fill(0);
     [1, -1].forEach((dir) => {
       const count = dir === 1 ? Math.floor(n / 2) : Math.floor((n - 1) / 2);
       for (let j = 1; j <= count; j += 1) {
         const prev = mod(active + dir * (j - 1), n);
         const cur = mod(active + dir * j, n);
-        x[cur] = x[prev] + dir * ((box[prev].width + box[cur].width) / 2 + gap);
+        x[cur] = x[prev] + dir * (box.width + gap);
       }
     });
     return { box, x, radius: Math.max(1100, view.w * 1.05) };
@@ -141,7 +139,7 @@ const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ projects, onOpenDetai
       >
         {projects.map((project, i) => {
           const angle = Math.max(-1.35, Math.min(1.35, (layout.x[i] + drag) / layout.radius));
-          const { width, height } = layout.box[i];
+          const { width, height } = layout.box;
           const isActive = i === active;
           const far = Math.abs(angle) > 1.05;
           return (
@@ -167,7 +165,9 @@ const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ projects, onOpenDetai
                 '--dim': Math.min(0.72, Math.abs(angle) * 1.7).toFixed(3),
               } as React.CSSProperties}
             >
-              <img src={project.imageUrl} alt="" draggable={false} onError={(event) => { event.currentTarget.src = '/spacio.png'; }} />
+              <span className="ps-pic">
+                <img src={project.imageUrl} alt="" draggable={false} style={{ objectPosition: project.focus }} onError={(event) => { event.currentTarget.src = '/spacio.png'; }} />
+              </span>
               {isActive && <span className="ps-open">Lihat detail <ArrowUpRight /></span>}
             </button>
           );
