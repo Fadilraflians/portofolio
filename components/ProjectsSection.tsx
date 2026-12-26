@@ -10,9 +10,9 @@ const projectsData: Project[] = [
     title: 'Apex Motorsports',
     subtitle: 'Game balap mobil 3D berbasis web',
     description: 'Game balap mobil berbasis web dengan garasi 3D, kustomisasi kendaraan, pilihan sirkuit, dan arena balap interaktif.',
-    fullDescription: 'Apex Motorsports adalah game balap mobil berbasis web yang dibangun dengan Next.js, React, TypeScript, dan Three.js. Pengunjung dapat menjelajahi garasi 3D berisi 29 mobil, mencari dan memfilter kendaraan, memilih warna, lalu memilih dari 10 sirkuit sebelum masuk ke arena balap 3D. Pilihan mobil, warna, sirkuit, dan audio tersimpan di browser.',
+    fullDescription: 'Apex Motorsports adalah game balap mobil berbasis web yang dibangun dengan Next.js, React, TypeScript, dan Three.js. Pengunjung dapat menjelajahi garasi 3D berisi 47 mobil, mencari dan memfilter kendaraan, memilih warna, lalu memilih dari 10 sirkuit sebelum masuk ke arena balap 3D. Pilihan mobil, warna, sirkuit, dan audio tersimpan di browser.',
     keyHighlights: [
-      'Garasi 3D dengan 29 mobil, pencarian, filter merek dan kelas, serta kustomisasi warna.',
+      'Garasi 3D dengan 47 mobil, pencarian, filter merek dan kelas, serta kustomisasi warna.',
       'Sepuluh sirkuit dilengkapi foto, peta, dan detail lintasan.',
       'Arena balap 3D interaktif berbasis Three.js.',
       'Pilihan mobil, warna, sirkuit, dan audio tersimpan di browser.',

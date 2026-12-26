@@ -6,7 +6,7 @@ import './AboutSection.css';
 const record = [
   { label: 'IPK, lulus Cum Laude', value: '3.66' },
   { label: 'Publikasi ilmiah, GEN-CITY dan JIKSTIK', value: '2' },
-  { label: 'Sertifikasi IT & AI', value: '6+' },
+  { label: 'Sertifikasi IT & AI', value: '8' },
   { label: 'Airport Application Intern, InJourney', value: '2025' },
 ];
 

@@ -28,8 +28,8 @@ const papers: Paper[] = [
     tags: ['CNN', 'Deep Learning', 'Agriculture AI', 'Computer Vision'],
     url: 'https://digital-library.theiet.org/doi/10.1049/icp.2026.2110',
     imageUrl: '/publication-gencity.png',
-    status: 'Diterima',
-    published: false,
+    status: 'Terbit',
+    published: true,
   },
   {
     id: 'jikstik',
