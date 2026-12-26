@@ -69,3 +69,21 @@
 @media (prefers-reduced-motion: reduce) {
   .cw-frame, .cw-lamp::after, .cw-wall li::before { transition: none; }
 }
+
+/* phone: two small frames side by side, tap one to read it */
+@media (max-width: 640px) {
+  .cw { padding: 60px 0 56px; }
+  .cw .pj-head { margin-bottom: 56px; }
+  .cw-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 50px 18px; width: calc(100% - 40px); }
+  .cw-wall li::before { top: -110px; height: 360px; }
+  .cw-lamp { width: 52%; height: 9px; margin-bottom: 15px; }
+  .cw-lamp::before { height: 15px; }
+  .cw-frame {
+    padding: 13px;
+    box-shadow: inset 0 0 0 1px #6d4c1f, inset 0 0 0 5px #c79c57, inset 0 0 0 6px #fbe9bd, inset 0 0 0 7px #7a5726, inset 0 5px 9px 3px rgba(50, 34, 10, 0.5), 0 0 0 1px #3d2a10, 0 18px 22px -8px rgba(0, 0, 0, 0.75), 0 5px 8px rgba(0, 0, 0, 0.45);
+  }
+  .cw-frame::after { inset: 7px; }
+  .cw-plate { width: 100%; max-width: 100%; min-height: 76px; margin-top: 14px; padding: 8px; font-size: 14.5px; line-height: 1.2; }
+  .cw-from { margin-top: 10px; font-size: 14.5px; line-height: 1.35; }
+  .cw-view p, .cw-view a { font-size: 14.5px; }
+}

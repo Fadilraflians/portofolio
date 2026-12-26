@@ -7,3 +7,11 @@
 .pj-title { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(56px, 8.4vw, 142px); line-height: 0.84; letter-spacing: -0.045em; color: var(--ivory); text-wrap: balance; }
 .pj-title-b { font-style: italic; color: var(--brass); letter-spacing: -0.035em; padding-right: 0.04em; }
 .pj-intro { max-width: 54ch; margin: 30px auto 0; font-size: clamp(15px, 1.1vw, 17px); line-height: 1.7; color: var(--sand); text-wrap: pretty; }
+
+/* ---------- phone ---------- */
+@media (max-width: 640px) {
+  .pj-section { padding: 60px 0 44px; }
+  .pj-head { margin-bottom: 32px; }
+  .pj-title { font-size: clamp(42px, 12.4vw, 56px); line-height: 0.92; }
+  .pj-intro { margin-top: 16px; font-size: 16px; line-height: 1.55; }
+}

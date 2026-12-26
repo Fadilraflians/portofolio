@@ -31,3 +31,8 @@
   .pj-filters::-webkit-scrollbar { display: none; }
   .pj-filter { flex: none; padding: 8px 10px 8px 13px; font-size: 12px; }
 }
+@media (max-width: 640px) {
+  .pj-filters { margin-bottom: 16px; padding: 5px; }
+  .pj-filter { min-height: 42px; padding: 0 9px 0 14px; font-size: 15px; }
+  .pj-filter b { font-size: 12px; letter-spacing: 0; }
+}

@@ -49,16 +49,18 @@
 
 /* ---------- words ---------- */
 .ps-info {
-  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 5vw, 88px);
-  width: min(1240px, 100% - 2 * clamp(16px, 4vw, 56px)); min-height: 196px; margin: clamp(26px, 2.8vw, 40px) auto 0;
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 10px clamp(24px, 5vw, 88px); container-type: inline-size;
+  width: min(1240px, 100% - 2 * clamp(16px, 4vw, 56px)); min-height: 240px; align-content: start; margin: clamp(26px, 2.8vw, 40px) auto 0;
 }
-.ps-name h3 { margin: 0; font-family: var(--serif); font-size: clamp(44px, 5.8vw, 92px); font-weight: 500; line-height: 0.9; letter-spacing: -0.045em; color: var(--ivory); }
+/* the name always stays on one line across both columns; --n is its number of letters */
+.ps-name { display: contents; }
+.ps-name h3 { --big: clamp(44px, 5.8vw, 92px); grid-column: 1 / -1; white-space: nowrap; margin: 0; font-family: var(--serif); font-size: min(var(--big), 100cqw / (var(--n) * 0.43)); font-weight: 500; line-height: 0.9; letter-spacing: -0.045em; color: var(--ivory); }
 .ps-name h3 > span { display: inline-block; overflow: hidden; margin-right: 0.17em; padding: 0.04em 0.05em 0.14em 0; margin-bottom: -0.14em; vertical-align: top; }
 .ps-name h3 > span > span { display: inline-block; animation: psRise 0.8s var(--ease) both; }
-.ps-name p { margin: 16px 0 0; max-width: 46ch; font-size: 16px; line-height: 1.55; color: #bcc7ba; animation: psFade 0.7s ease 0.15s both; }
-.ps-text { padding-top: 8px; animation: psFade 0.7s ease 0.2s both; }
+.ps-name p { grid-column: 1 / -1; margin: 6px 0 0; text-wrap: balance; font-size: 16px; line-height: 1.55; color: #bcc7ba; animation: psFade 0.7s ease 0.15s both; }
+.ps-text { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; padding-top: 12px; animation: psFade 0.7s ease 0.2s both; }
 .ps-text > p { margin: 0; font-size: 15.5px; line-height: 1.75; color: #bcc7ba; }
-.ps-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.ps-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 4px; }
 .ps-actions > * {
   display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 18px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700;
   color: #f5eedf; background: rgba(196, 209, 190, 0.14); cursor: pointer; transition: background-color 0.25s ease;
@@ -86,6 +88,7 @@
   .ps-wall { height: min(290px, 66vw); }
   .ps-frame { padding: 7px; border-width: 2px; -webkit-box-reflect: unset; }
   .ps-open { display: none; }
+  .ps-actions { justify-content: flex-start; margin-top: 18px; }
   .ps-info { grid-template-columns: minmax(0, 1fr); gap: 16px; min-height: 420px; align-content: start; }
   .ps-arrow { display: none; }
   .ps-strip { gap: 6px; width: 100%; }
@@ -94,4 +97,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ps, .ps *, .ps *::after { transition: none !important; animation: none !important; }
+}
+@media (max-width: 640px) {
+  .ps { margin-top: 0; }
+  .ps-info { gap: 12px; min-height: 310px; margin-top: 20px; }
+  .ps-name h3 { --big: 38px; }
+  .ps-text { padding-top: 0; }
+  .ps-text > p { font-size: 16px; line-height: 1.55; }
+  .ps-actions > * { font-size: 15.5px; }
 }

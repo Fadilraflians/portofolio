@@ -97,3 +97,21 @@
 /* narrow column beside the figure: label above the text, so justified lines stay even */
 @media (min-width: 761px) and (max-width: 1180px) { .ab-chapter { display: block; } .ab-chapter p { margin-top: 4px; } }
 @media (max-width: 480px) { .ab-intro > p { font-size: 19px; } }
+@media (max-width: 640px) {
+  .ab-stage { padding-top: 84px; }
+  .ab-figure { width: min(60vw, 280px); }
+  .ab-monogram { font-size: 76vw; }
+  .ab h2 { font-size: 18vw; }
+  .ab-intro { padding: 28px 0 20px; }
+  .ab-intro > p { margin-top: 28px; }
+  .ab-seal { margin-top: 24px; }
+  .ab-seal p { font-size: 15px; }
+  .ab-behind { padding: 32px 0 56px; }
+  .ab-behind h3 { font-size: 40px; }
+  .ab dl { margin: 18px 0 26px; }
+  .ab dl > div { padding: 4px 0; }
+  .ab dt { font-size: 16px; }
+  .ab dd { font-size: 30px; }
+  .ab-chapter { gap: 4px; margin-top: 20px; }
+  .ab-chapter p { font-size: 16px; line-height: 1.55; }
+}

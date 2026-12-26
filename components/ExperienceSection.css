@@ -53,3 +53,26 @@
 @media (prefers-reduced-motion: reduce) {
   .xp-what > *, .xp-when > * { opacity: 1; }
 }
+
+.xp-more { display: none; }
+/* phone: small chips, wide text, two highlights first and the rest on request */
+@media (max-width: 640px) {
+  .xp .pj-title { font-size: clamp(38px, 11.4vw, 54px); }
+  .xp-line { --chip: 48px; width: calc(100% - 40px); }
+  .xp-job { gap: 0 20px; padding-bottom: 44px; }
+  .xp-job:last-of-type { padding-bottom: 12px; }
+  .xp-chip::before, .xp-chip::after { top: 7px; bottom: 7px; width: 4px; background: repeating-linear-gradient(180deg, #a57c40 0 3px, transparent 3px 7.75px); }
+  .xp-chip > div { padding: 4px; border-radius: 4px; }
+  .xp-when { padding-top: 0; }
+  .xp-when p { font-size: 22px; }
+  .xp-when span { font-size: 15px; }
+  .xp-what h3 { margin-top: 10px; font-size: 29px; line-height: 1; }
+  .xp-where { margin-top: 8px; font-size: 16px; line-height: 1.35; }
+  .xp-what ul { margin-top: 12px; }
+  .xp-what li { padding: 4px 0 4px 20px; font-size: 16px; line-height: 1.5; }
+  .xp-what li::before { top: 12px; width: 8px; height: 8px; }
+  .xp-job:not(.is-open) li:nth-child(n + 3) { display: none; }
+  .xp-skills { margin-top: 8px; font-size: 15px; line-height: 1.5; }
+  .xp-more { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; color: var(--ivory); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 5px; cursor: pointer; }
+  .xp-more:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; border-radius: 3px; }
+}

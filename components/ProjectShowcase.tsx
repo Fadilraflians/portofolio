@@ -198,7 +198,7 @@ const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ projects, onOpenDetai
 
       <div className="ps-info">
         <div key={current.title} className="ps-name" aria-live="polite">
-          <h3 aria-label={nameOf(current)}>
+          <h3 aria-label={nameOf(current)} style={{ '--n': nameOf(current).length } as React.CSSProperties}>
             {nameOf(current).split(' ').map((word, k) => (
               <span key={`${word}-${k}`}><span style={{ animationDelay: `${k * 60}ms` }}>{word}</span></span>
             ))}

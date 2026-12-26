@@ -16,6 +16,22 @@ interface Paper extends Publication {
 
 const papers: Paper[] = [
   {
+    id: 'gencity',
+    title: 'Classification of Dragon Fruit Ripeness Level Using Convolutional Neural Networks Architecture',
+    venue: '2025 International Conference on Green Energy, Computing and Intelligent Technology (GEN-CITY)',
+    running: 'GEN-CITY 2025',
+    coverTitle: ['Dragon', 'Fruit', 'Ripeness'],
+    kind: 'Paper Konferensi Internasional',
+    year: '2026',
+    description:
+      'Klasifikasi tingkat kematangan buah naga dengan arsitektur Convolutional Neural Network, sebagai penerapan AI untuk pertanian cerdas.',
+    tags: ['CNN', 'Deep Learning', 'Agriculture AI', 'Computer Vision'],
+    url: 'https://digital-library.theiet.org/doi/10.1049/icp.2026.2110',
+    imageUrl: '/publication-gencity.png',
+    status: 'Diterima',
+    published: false,
+  },
+  {
     id: 'jikstik',
     // \u2060 keeps "V2-S" on one line
     title: 'Comparative Performance Analysis of EfficientNetV2-\u2060S, InceptionV3, and ResNet50 in Fruit Classification',
@@ -32,25 +48,9 @@ const papers: Paper[] = [
     status: 'Terbit',
     published: true,
   },
-  {
-    id: 'gencity',
-    title: 'Classification of Dragon Fruit Ripeness Level Using Convolutional Neural Networks Architecture',
-    venue: '2025 International Conference on Green Energy, Computing and Intelligent Technology (GEN-CITY)',
-    running: 'GEN-CITY 2025',
-    coverTitle: ['Dragon', 'Fruit', 'Ripeness'],
-    kind: 'Paper Konferensi Internasional',
-    year: '2026',
-    description:
-      'Klasifikasi tingkat kematangan buah naga dengan arsitektur Convolutional Neural Network, sebagai penerapan AI untuk pertanian cerdas.',
-    tags: ['CNN', 'Deep Learning', 'Agriculture AI', 'Computer Vision'],
-    url: 'https://doi.org/10.1049/icp.2026.2110',
-    imageUrl: '/publication-gencity.png',
-    status: 'Diterima',
-    published: false,
-  },
 ];
 
-const doiOf = (url?: string) => (url ? url.replace(/^https?:\/\/(dx\.)?doi\.org\//, '') : '');
+const doiOf = (url?: string) => (url ? url.replace(/^https?:\/\/((dx\.)?doi\.org|digital-library\.theiet\.org\/doi)\//, '') : '');
 
 /* ---------- artwork ---------- */
 const CoverArt: React.FC<{ id: Paper['id'] }> = ({ id }) =>
@@ -223,8 +223,8 @@ const PublicationsSection: React.FC = () => {
           <span className="pj-title-b">Ilmiah</span>
         </h2>
         <p className="pj-intro">
-          Dua publikasi di bidang computer vision dan deep learning: satu artikel jurnal terakreditasi Sinta 4
-          dan satu paper konferensi internasional.
+          Dua publikasi di bidang computer vision dan deep learning: satu paper konferensi internasional dan
+          satu artikel jurnal terakreditasi Sinta 4.
         </p>
       </div>
 

@@ -71,3 +71,15 @@
   .ct-send { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .ct *, .ct *::before, .ct *::after { animation: none !important; transition: none !important; } }
+@media (max-width: 640px) {
+  .ct { padding: 60px 0 56px; }
+  .ct-grid { gap: 38px; }
+  .ct .pj-title { font-size: 16vw; }
+  .ct-lead { margin-top: 20px; font-size: 16px; line-height: 1.55; }
+  .ct-channels { gap: 14px; margin-top: 24px; }
+  .ct-channels span { font-size: 15px; }
+  .ct-chip { padding: 28px 24px; }
+  .ct-chip h3 { margin-bottom: 14px; font-size: 36px; }
+  .ct-line { margin-top: 14px; }
+  .ct-line textarea { min-height: 92px; }
+}

@@ -205,3 +205,12 @@
 @media (prefers-reduced-motion: reduce) {
   .sk *, .sk *::before, .sk *::after { transition: none !important; animation: none !important; }
 }
+@media (max-width: 560px) {
+  .sk-loop { margin-bottom: 26px; }
+  .sk-show { gap: 14px; }
+  .sk-names button { font-size: 26px; }
+  .sk-stage { height: 264px; }
+  .sk-texts { margin-top: 16px; }
+  .sk-texts p { line-height: 1.55; }
+  .dv-lock span { font-size: 14px; }
+}

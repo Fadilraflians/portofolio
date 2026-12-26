@@ -87,6 +87,7 @@ const FOCUS = 0.6; // where on the screen the current is (share of its height)
 const ExperienceSection: React.FC = () => {
   const lineRef = useRef<HTMLDivElement>(null);
   const [wires, setWires] = useState<Wire[]>([]);
+  const [open, setOpen] = useState<string[]>([]); // phones show two highlights until asked for the rest
 
   /* Route the threads from chip to chip, whatever height the texts have. */
   useEffect(() => {
@@ -162,7 +163,7 @@ const ExperienceSection: React.FC = () => {
           ))}
         </svg>
         {experienceData.map((job) => (
-          <article key={job.title} className="xp-job" data-lit="0">
+          <article key={job.title} className={`xp-job${open.includes(job.title) ? ' is-open' : ''}`}>
             <div className="xp-when">
               <p>{job.period}</p>
               <span>{job.location}</span>
@@ -172,6 +173,11 @@ const ExperienceSection: React.FC = () => {
               <h3>{job.title}</h3>
               <p className="xp-where">{job.company}</p>
               <ul>{job.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
+              {job.highlights.length > 2 && (
+                <button type="button" className="xp-more" aria-expanded={open.includes(job.title)} onClick={() => setOpen((now) => (now.includes(job.title) ? now.filter((t) => t !== job.title) : [...now, job.title]))}>
+                  {open.includes(job.title) ? 'Ringkas' : 'Selengkapnya'}
+                </button>
+              )}
               <p className="xp-skills">{job.skills.join(', ')}</p>
             </div>
           </article>

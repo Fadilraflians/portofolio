@@ -136,3 +136,19 @@
   .bk-run, .bk-page .bk-cap, .bk-page .bk-doi { font-size: 10px; }
   .pb-doi { flex-wrap: wrap; gap: 6px 12px; }
 }
+/* phone: a smaller book without its fine print (the DOI is right below it) */
+@media (max-width: 640px) {
+  .pb-row, .pb-gencity { --w: min(58vw, 250px); gap: 40px; padding: 8px 0 44px; }
+  .bk-inside { color: transparent; }
+  .bk-run { font-size: 12px; }
+  .bk-page .bk-title { font-size: calc(var(--w) * 0.072); }
+  .bk-page .bk-cap, .bk-page .bk-doi { display: none; }
+  .bk-fig { margin: auto 0; }
+  .pb-meta { font-size: 14.5px; gap: 4px 10px; }
+  .pb-row .pb-title { margin-top: 10px; font-size: 29px; }
+  .pb-venue { margin-top: 10px; font-size: 16px; line-height: 1.4; }
+  .pb-desc { margin-top: 10px; font-size: 16px; line-height: 1.55; }
+  .pb-doi { flex-wrap: nowrap; gap: 10px; margin-top: 16px; padding: 6px 0; font-size: 14px; }
+  .pb-doi-btn { min-height: 44px; font-size: 14px; }
+  .pb-read { margin-top: 18px; font-size: 15.5px; }
+}
