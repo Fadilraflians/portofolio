@@ -48,6 +48,7 @@ export interface Certification {
   credentialId?: string;
   skills: string[];
   credentialUrl?: string;
+  thumbnailUrl?: string;
 }
 
 export interface Publication {

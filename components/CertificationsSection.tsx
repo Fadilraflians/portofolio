@@ -16,6 +16,15 @@ const CERTIFICATES: Certification[] = [
     credentialUrl: '/certificates/ibm-build-ai-agent.pdf',
   },
   {
+    title: 'AI Agent for Programming',
+    issuer: 'Hacktiv8 Indonesia',
+    date: 'Mei 2026',
+    credentialId: '07228/H8/CSR/ISUE/V/2026',
+    skills: ['AI Agent', 'Programming'],
+    credentialUrl: '/certificates/IT%20-%20AI%20Agent%20for%20Progamming.pdf',
+    thumbnailUrl: '/certificates/thumbs/ai-agent-programming.svg',
+  },
+  {
     title: 'AI for Work & Career Readiness with Google AI Products',
     issuer: 'Hacktiv8 Indonesia',
     date: 'Mei 2026',
@@ -45,7 +54,17 @@ const CERTIFICATES: Certification[] = [
     date: 'Jun 2026',
     credentialId: '1927/B-13/KBT.EXCEL.8/KRX/VI/2026',
     skills: ['Microsoft Excel', 'Data Analysis'],
-    credentialUrl: '/certificates/karirnex-excel.pdf',
+    credentialUrl: '/certificates/Fadil%20Rafliansyah%20-%20Sertifikat%20Excel%20Batch%208.pdf',
+    thumbnailUrl: '/certificates/thumbs/karirnex-excel.webp',
+  },
+  {
+    title: 'Bootcamp Data Analyst (Intermediate)',
+    issuer: 'Karirnex · PT Ebiz Karisma Internasional',
+    date: 'Jul 2026',
+    credentialId: '1405/B-17/KBT.DA.6/KRX/VII/2026',
+    skills: ['Data Analysis', 'Microsoft Excel', 'SQL', 'Google BigQuery', 'Python', 'Looker Studio'],
+    credentialUrl: '/certificates/Karirnex%20-%20Fadil%20Rafliansyah%20-%20Sertifikat%20Data%20Analyst%20Batch%206%20(1).pdf',
+    thumbnailUrl: '/certificates/thumbs/karirnex-data-analyst.svg',
   },
   {
     title: 'DigiHack 2025: AI for Good',
@@ -75,7 +94,7 @@ const CERTIFICATES: Certification[] = [
 
 /** First-page preview rendered from the PDF: /certificates/x.pdf -> /certificates/thumbs/x.webp */
 const thumbOf = (cert: Certification) =>
-  cert.credentialUrl?.replace('/certificates/', '/certificates/thumbs/').replace(/\.pdf$/i, '.webp');
+  cert.thumbnailUrl ?? cert.credentialUrl?.replace('/certificates/', '/certificates/thumbs/').replace(/\.pdf$/i, '.webp');
 
 /* The whole certificate (PDF), over the page. */
 const Viewer: React.FC<{ cert: Certification; onClose: () => void }> = ({ cert, onClose }) => {
