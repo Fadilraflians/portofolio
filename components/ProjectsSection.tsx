@@ -22,6 +22,7 @@ const projectsData: Project[] = [
     ratio: 0.733,
     focus: '50% 16.5%',
     tone: '#e0283a',
+    liveUrl: 'https://apex-motorsports-five.vercel.app/',
     sourceUrl: 'https://github.com/Fadilraflians/Apex-motorsports',
   },
   {
@@ -130,6 +131,7 @@ const projectsData: Project[] = [
     ratio: 1.5,
     focus: '50% 70%',
     tone: '#c07a3c',
+    liveUrl: 'https://apps-duitflow.vercel.app',
     sourceUrl: 'https://github.com/Fadilraflians/Apps-Duitflow',
   },
   {
