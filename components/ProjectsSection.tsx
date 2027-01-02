@@ -7,6 +7,26 @@ import './ProjectsSection.css';
 
 const projectsData: Project[] = [
   {
+    title: 'Lirik Coding',
+    subtitle: 'Studio video lirik bergaya coding',
+    description: 'Studio web untuk menyusun video lirik bergaya IDE, menyelaraskan teks per kata, dan mengekspor video vertikal MP4.',
+    fullDescription: 'Lirik Coding (Lyric Studio) adalah studio web untuk membuat video lirik bergaya coding. Pengguna mengunggah audio atau mengambilnya dari tautan yang didukung, memilih bagian lagu, memasukkan lirik, lalu menjalankan analisis untuk menyusun timing per kata. Timing dapat dirapikan di timeline atau diselaraskan dengan Tap-to-sync. Pengguna dapat memilih gaya visual IDE 3D dan tema video, melihat pratinjau, lalu merender video MP4 vertikal 1080×1920 pada 30 fps. Studio juga menyediakan galeri proyek, antrean render, serta penyimpanan hasil MP4 ke cloud.',
+    keyHighlights: [
+      'Mengunggah audio atau mengambil audio dari tautan YouTube, TikTok, dan SoundCloud yang didukung.',
+      'Memilih potongan lagu hingga 3 menit, mengisi judul, penyanyi, bahasa, dan lirik.',
+      'Menganalisis vokal dan timing kata dengan Whisper; pemisahan vokal Demucs tersedia sebagai opsi.',
+      'Merapikan timing per kata di timeline atau memakai Tap-to-sync.',
+      'Memilih tema dan gaya video IDE 3D, kemudian merender MP4 vertikal 1080×1920 pada 30 fps.',
+      'Mengelola proyek di galeri, antrean render, dan penyimpanan video hasil render ke cloud.',
+    ],
+    tags: ['Web Application', 'React', 'Remotion', 'Whisper', 'Video Editing'],
+    imageUrl: '/project-lirik-coding.svg',
+    ratio: 1.6,
+    tone: '#a855f7',
+    liveUrl: 'https://lirik-coding-one.vercel.app/',
+    sourceUrl: 'https://github.com/Fadilraflians/Lirik-Coding',
+  },
+  {
     title: 'Apex Motorsports',
     subtitle: 'Game balap mobil 3D berbasis web',
     description: 'Game balap mobil berbasis web dengan garasi 3D, kustomisasi kendaraan, pilihan sirkuit, dan arena balap interaktif.',

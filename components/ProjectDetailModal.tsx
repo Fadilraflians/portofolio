@@ -136,7 +136,7 @@ const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project, onClos
             </ul>
           )}
           <div className="pd-links">
-            {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="is-main">Buka situsnya</a>}
+            {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="is-main">Buka demo</a>}
             {project.sourceUrl && <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer" className={project.liveUrl ? '' : 'is-main'}>Lihat kode di GitHub</a>}
           </div>
         </div>

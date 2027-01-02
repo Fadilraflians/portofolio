@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="Tampilan Lyric Studio untuk membuat video lirik coding">
+  <defs>
+    <linearGradient id="page" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#08090f"/>
+      <stop offset="1" stop-color="#0b0b16"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#a986f2"/>
+      <stop offset="1" stop-color="#eabd77"/>
+    </linearGradient>
+    <linearGradient id="headline" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#ba8cff"/>
+      <stop offset="1" stop-color="#ebc47c"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="600" fill="url(#page)"/>
+  <circle cx="135" cy="183" r="150" fill="#9567e9" opacity=".045"/>
+  <circle cx="820" cy="460" r="180" fill="#a56af0" opacity=".04"/>
+
+  <g font-family="Arial,Helvetica,sans-serif">
+    <rect x="42" y="38" width="35" height="35" rx="10" fill="url(#gold)"/>
+    <path d="M59.5 45l3.2 7.6 7.3 3.1-7.3 3-3.2 7.7-3-7.7-7.5-3 7.5-3.1z" fill="#171221"/>
+    <text x="89" y="53" fill="#f5f4fa" font-size="15" font-weight="700">Lyric Studio</text>
+    <text x="89" y="70" fill="#9da4bd" font-size="11">Video lirik coding sinkron per kata</text>
+
+    <rect x="42" y="94" width="146" height="24" rx="12" fill="#141620" stroke="#2b2e3a"/>
+    <circle cx="56" cy="106" r="3.5" fill="#77c59d"/>
+    <text x="66" y="110" fill="#a7b2cb" font-size="11">Studio Video Lirik AI</text>
+
+    <text x="42" y="160" fill="#f4f2f7" font-size="34" font-weight="700">Ubah lirik lagu jadi</text>
+    <text x="42" y="198" fill="url(#headline)" font-size="34" font-weight="700">kode sinematik</text>
+    <text x="42" y="226" fill="#aeb3c7" font-size="13">Masuk atau buat akun untuk mengakses galeri proyek, mengatur</text>
+    <text x="42" y="246" fill="#aeb3c7" font-size="13">sinkronisasi per kata, memilih gaya visual TikTok / IDE 3D, dan</text>
+    <text x="42" y="266" fill="#aeb3c7" font-size="13">mengunduh video MP4.</text>
+
+    <rect x="42" y="294" width="438" height="165" rx="15" fill="#0b0c14" stroke="#292a38"/>
+    <circle cx="61" cy="314" r="3.5" fill="#ff6978"/>
+    <circle cx="73" cy="314" r="3.5" fill="#ffd166"/>
+    <circle cx="85" cy="314" r="3.5" fill="#5bd89c"/>
+    <text x="101" y="318" fill="#a8b1cc" font-family="monospace" font-size="10">lyric-studio.ts</text>
+    <rect x="427" y="307" width="38" height="13" rx="6" fill="#381a2c"/>
+    <text x="446" y="316" text-anchor="middle" fill="#ff879d" font-family="monospace" font-size="8" font-weight="700">READY</text>
+    <text x="57" y="350" fill="#a585f3" font-family="monospace" font-size="12" font-weight="700">export async function createLyric() {</text>
+    <text x="57" y="376" fill="#717995" font-family="monospace" font-size="12">  const style = "ide-cinema";</text>
+    <text x="57" y="402" fill="#8db6ff" font-family="monospace" font-size="12" font-weight="700">  when(music).said("sync every word");</text>
+    <text x="57" y="428" fill="#e8bb77" font-family="monospace" font-size="12">  return render(style);</text>
+    <text x="57" y="447" fill="#a585f3" font-family="monospace" font-size="12" font-weight="700">}</text>
+
+    <rect x="510" y="42" width="410" height="420" rx="22" fill="#12121e" stroke="#30303e"/>
+    <text x="532" y="80" fill="#f4f2f7" font-size="20" font-weight="700">Masuk ke Studio</text>
+    <text x="532" y="101" fill="#9da4bd" font-size="12">Silakan masuk untuk melanjutkan ke halaman utama</text>
+    <rect x="532" y="122" width="366" height="43" rx="12" fill="#191923" stroke="#2d2c39"/>
+    <rect x="537" y="127" width="174" height="33" rx="9" fill="#3a3151" stroke="#9071df"/>
+    <text x="624" y="148" text-anchor="middle" fill="#f3efff" font-size="13" font-weight="700">Masuk</text>
+    <text x="802" y="148" text-anchor="middle" fill="#aeb3c7" font-size="13">Registrasi</text>
+    <text x="532" y="190" fill="#aeb3c7" font-size="11">Email</text>
+    <rect x="532" y="198" width="366" height="36" rx="9" fill="#0b0b12" stroke="#302f3a"/>
+    <text x="544" y="221" fill="#72758a" font-size="14">nama@email.com</text>
+    <text x="532" y="257" fill="#aeb3c7" font-size="11">Password</text>
+    <rect x="532" y="265" width="366" height="36" rx="9" fill="#0b0b12" stroke="#302f3a"/>
+    <text x="544" y="288" fill="#72758a" font-size="14">Minimal 6 karakter</text>
+    <rect x="533" y="316" width="15" height="15" rx="2" fill="#ad83fa"/>
+    <path d="m536 323 3 3 6-7" fill="none" stroke="#151321" stroke-width="2"/>
+    <text x="556" y="328" fill="#aeb3c7" font-size="11">Ingat login (isi email &amp; password otomatis)</text>
+    <rect x="532" y="346" width="366" height="35" rx="11" fill="url(#gold)"/>
+    <text x="715" y="369" text-anchor="middle" fill="#171521" font-size="14" font-weight="700">♙  Masuk ke Halaman Utama</text>
+    <text x="650" y="409" fill="#aeb3c7" font-size="11">Belum punya akun?</text>
+    <text x="751" y="409" fill="#f2a943" font-size="11" font-weight="700">Registrasi sekarang</text>
+  </g>
+</svg>
